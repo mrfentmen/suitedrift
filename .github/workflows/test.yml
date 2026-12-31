@@ -31,6 +31,7 @@ jobs:
       - run: relaycheck check --json
       - run: relaycheck dashboard --json
       - run: python demo.py
+      - run: python tools/pilot_test.py
       - name: Verify a real edit invalidates the result
         shell: python
         run: |
@@ -87,6 +88,17 @@ jobs:
         with:
           name: relaycheck-private-beta
           path: dist/*
+          retention-days: 30
+          if-no-files-found: error
+      - name: Assemble offline participant kit
+        run: |
+          mkdir participant
+          cp PILOT.md tools/pilot.py dist/*.whl participant/
+          "$RUNNER_TEMP/beta/bin/python" tools/pilot_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relaycheck-pilot
+          path: participant/
           retention-days: 30
           if-no-files-found: error
       - uses: actions/setup-node@v4
