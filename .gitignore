@@ -4,3 +4,6 @@ __pycache__/
 build/
 dist/
 .venv/
+site/demo.mp4
+site/poster.png
+site/preview-*.png

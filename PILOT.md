@@ -5,6 +5,10 @@ in the folder containing this guide, `pilot.py` and the wheel. The commands
 below create a local virtual environment. No activation or network access
 is needed. Setup and installation time do not count toward the pilot.
 
+## Windows quick start
+
+Extract the entire ZIP into a new writable folder. Double-click `Start-RelayCheck.bat`. It sets up a local environment and launches the exercise offline. If you prefer manual setup, use the commands below.
+
 ## Windows PowerShell
 
 ```powershell
