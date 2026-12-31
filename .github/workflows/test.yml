@@ -150,8 +150,13 @@ jobs:
       - name: Scan reachable history for secrets without publishing matches
         run: |
           git rev-list --all --count
-          docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact=100 --log-opts=--all --no-banner .
+          mkdir -p "$RUNNER_TEMP/scan"
+          status=0
+          docker run --rm -v "$RUNNER_TEMP/scan:/scan" --network none -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact=100 --log-opts=--all --no-banner --report-format=json --report-path=/scan/findings.json . || status=$?
+          jq -c '.[] | [.File,.StartLine,.RuleID,.Commit,.Fingerprint]' "$RUNNER_TEMP/scan/findings.json"
+          exit "$status"
       - name: Read-only registry checks
+        if: always()
         shell: python
         run: |
           import json, urllib.request, urllib.error
