@@ -1,0 +1,23 @@
+name: Private naming review
+on:
+  push:
+    branches: [review/name-check]
+permissions: {}
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check current listings
+        shell: python
+        run: |
+          import urllib.request,urllib.error
+          for key in ("relaycheck","relaycheck-cli","suitedrift","passdrift","runwitness"):
+              for url in ("https://pypi.org/pypi/"+key+"/json","https://registry.npmjs.org/"+key):
+                  try:
+                      with urllib.request.urlopen(url,timeout=8) as r:
+                          print(url,r.status)
+                  except urllib.error.HTTPError as e:
+                      print(url,e.code)
+                  except OSError:
+                      print(url,"unknown")
