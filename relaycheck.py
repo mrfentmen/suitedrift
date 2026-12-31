@@ -97,7 +97,7 @@ def acquire_lock(stream):
 def parse_args(args):
     parser = argparse.ArgumentParser(prog="relaycheck", allow_abbrev=False,
         description="Check which test results still match your Git worktree.")
-    parser.add_argument("--version", action="version", version="%(prog)s 0.8.0")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.8.1")
     actions = parser.add_subparsers(dest="action", required=True)
     dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")
@@ -135,7 +135,7 @@ def read_history(path):
         if (
             not isinstance(entry, dict)
             or set(entry) != {"status", "command", "recorded_at", "exit_code"}
-            or entry["status"] not in ("PASS", "FAIL", "CHANGED")
+            or entry["status"] not in ("PASS", "FAIL", "CHANGED", "SCOPE_CHANGED")
             or type(entry["exit_code"]) is not int
             or not isinstance(entry["command"], str)
             or Path(entry["command"]).name != entry["command"]
@@ -206,7 +206,7 @@ def show_dashboard(directory, as_json):
     width = max(len(row["suite"]) for row in rows)
     summary = "  |  ".join(f"{sum(r['status'] == s for r in rows)} {s}" for s in colors)
     print(f"RelayCheck  /  {summary}\n")
-    header = f"{'SUITE':<{width}}  STATUS   LAST RUN  CHANGED  RECORDED (UTC)"
+    header = f"{'SUITE':<{width}}  STATUS   LAST RUN       CHANGED  RECORDED (UTC)"
     print(header)
     print("-" * (len(header) + 2))
     for row in rows:
@@ -216,7 +216,7 @@ def show_dashboard(directory, as_json):
             label = f"\033[{colors[status]}m{label}\033[0m"
         count = "-" if status == "UNKNOWN" else str(len(row["changed"]))
         stamp = (row["recorded_at"] or "-")[:16].replace("T", " ")
-        print(f"{row['suite']:<{width}}  {label}  {row['last_result'] or '-':<8}  {count:>7}  {stamp}")
+        print(f"{row['suite']:<{width}}  {label}  {row['last_result'] or '-':<13}  {count:>7}  {stamp}")
     return 0
 
 
@@ -324,10 +324,21 @@ def run_command(record, history, command):
     record.unlink(missing_ok=True)
     before = snapshot()
     code = subprocess.run(command).returncode
+    scope = record.with_suffix(".scope.json")
+    fingerprint = hashlib.sha256(json.dumps(command, ensure_ascii=True).encode("ascii")).hexdigest()
+    try:
+        bound = json.loads(scope.read_text(encoding="ascii"))
+    except FileNotFoundError:
+        write_json(scope, fingerprint)
+        bound = fingerprint
     outcome = "FAIL" if code else "PASS"
     if not code and snapshot() != before:
         print("Files changed during run. No result saved.")
         outcome, code = "CHANGED", 1
+    elif not code and bound != fingerprint:
+        print("Command differs from this suite. Use another --suite name or rerun the original command.",
+              file=sys.stderr)
+        outcome, code = "SCOPE_CHANGED", 2
     metadata = {
         "command": Path(command[0]).name,
         "recorded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

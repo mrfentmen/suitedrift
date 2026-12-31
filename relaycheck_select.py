@@ -45,6 +45,17 @@ def recommend(files, changed):
     packages = {}
     tests = set()
     graph = defaultdict(set)
+    # Infer import roots from common project layouts without running project setup.
+    roots = {()}
+    for path in current:
+        if not path.endswith(".py"):
+            continue
+        dirs = path.split("/")[:-1]
+        for i, part in enumerate(dirs):
+            if part in {"backend", "src"}:
+                roots.add(tuple(dirs[:i + 1]))
+            if part in {"test", "tests"}:
+                roots.add(tuple(dirs[:i]))
     for path in sorted(current):
         if not path.endswith(".py"):
             continue
@@ -54,10 +65,10 @@ def recommend(files, changed):
             tests.add(path)
         if name == "__init__":
             parts.pop()
-        modules[".".join(parts)].add(path)
-        if parts[:1] == ["src"]:
-            parts = parts[1:]
-            modules[".".join(parts)].add(path)
+        # Keep fully qualified names as well as aliases from each package root.
+        for i in range(len(parts)):
+            if tuple(parts[:i]) in roots:
+                modules[".".join(parts[i:])].add(path)
         packages[path] = ".".join(parts if name == "__init__" else parts[:-1])
 
     for path, package in packages.items():
@@ -73,7 +84,11 @@ def recommend(files, changed):
             for module in _imports(tree, package):
                 parts = module.split(".")
                 for i in range(1, len(parts) + 1):
-                    graph[path].update(modules.get(".".join(parts[:i]), ()))
+                    prefix = ".".join(parts[:i])
+                    candidates = modules.get(prefix, ())
+                    if len(candidates) > 1:
+                        reasons.add(f"Ambiguous Python import: {prefix} in {path}")
+                    graph[path].update(candidates)
         except (SyntaxError, ValueError, OSError, RecursionError, LookupError):
             reasons.add(f"Cannot analyze Python source: {path}")
 

@@ -12,7 +12,7 @@ a list of changed paths and a suggestion for which tests to rerun first.
 | --- | --- | --- |
 | Passed | `MATCH` | Continue with the recorded result. |
 | Passed | `STALE` | Inspect the edits and rerun tests. |
-| Failed or missing | `UNKNOWN` | Get a fresh passing run. |
+| Failed, missing or scope changed | `UNKNOWN` | Rerun the original suite command. |
 
 ## Try it
 
@@ -65,8 +65,23 @@ Place `--suite NAME` before the command you want to run.
     relaycheck history --suite unit --json
 
 Suite names are case-sensitive and must match `[a-zA-Z0-9_-]{1,48}`. Omitting
-`--suite` selects `default`, which retains your existing baseline on upgrade.
-Reusing a suite name for another command replaces that suite's baseline.
+`--suite` selects `default`.
+
+### One command per suite
+
+Starting in v0.8.1, the first completed run binds a suite to a digest of
+the exact executable and arguments in order, even when the command fails.
+For an existing suite without a digest, the first completed run after
+upgrading sets that binding. Use the full intended command on that run.
+
+Changing even one flag counts as a different command. For example, after
+the `unit` run above, dropping `-v` still runs the tests. If they pass,
+RelayCheck reports `SCOPE_CHANGED`, exits 2 and clears the baseline.
+`relaycheck check --suite unit` then reports `UNKNOWN`. Rerun the original
+command with `-v` to restore the baseline. Give a narrower test selection
+or a different command its own suite name.
+
+### Reading run history
 
 `history` lists up to 20 runs per suite, newest first. For example,
 
@@ -220,11 +235,14 @@ RelayCheck process exits, even if it crashes.
 ## What a match covers
 
 RelayCheck reads tracked and nonignored untracked files before and after a run.
-It stores paths, SHA-256 hashes, a UTC timestamp and the executable name in the
-worktree Git directory. Arguments and command output stay out of the record.
-Paths can be sensitive. Review them before sharing reports.
+It stores paths, SHA-256 hashes, a UTC timestamp, the executable name and
+a command digest in the worktree Git directory. RelayCheck omits raw command
+arguments and command output. Someone with the digest could guess likely
+arguments and compare their digests. Keep secrets out of command arguments.
+Review sensitive paths before sharing reports.
 
-A match alone cannot verify which arguments ran, prove coverage or
-authenticate a local record. Ignored files, external dependencies, environment,
+The same command can run different tests under different environments.
+A match cannot prove coverage or authenticate a local record.
+Ignored files, external dependencies, environment,
 permissions, index-only changes and transient edits are outside this check.
 Symlinks and submodules are unsupported. Keep independent CI checks enabled.

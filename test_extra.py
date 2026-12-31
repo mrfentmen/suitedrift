@@ -39,7 +39,6 @@ class JsonHandoff(unittest.TestCase):
         self.check("UNKNOWN")
 
     def test_overlapping_runs(self):
-        self.invoke("run", sys.executable, "-c", "pass")
         ready = self.root / ".git" / "ready"
         worker = """
 from pathlib import Path
@@ -51,6 +50,11 @@ while not Path('.git/release').exists():
         raise TimeoutError('No release signal')
     time.sleep(0.05)
 """
+        release = self.root / ".git" / "release"
+        release.touch()
+        self.invoke("run", sys.executable, "-c", worker)
+        release.unlink()
+        ready.unlink()
         with subprocess.Popen(
             [sys.executable, str(CLI), "run", sys.executable, "-c", worker],
             cwd=self.root,
