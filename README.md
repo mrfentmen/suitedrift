@@ -4,43 +4,52 @@
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![Beta](https://img.shields.io/badge/status-beta-6741D9)
 
-**Your tests passed. Has the code changed since?**
+# What changed since your tests passed?
 
-SuiteDrift compares the files in your Git worktree with the ones present
-when your tests passed. Hand work to another developer or coding agent with
-a list of changed paths and a suggestion for which tests to rerun first.
+You run the tests. A coding agent edits `price.py`. The Git commit is the
+same, but the passing result belongs to the earlier code.
+
+SuiteDrift records file fingerprints locally when you run a command.
+Check the worktree later to see which files changed and which tests to try first.
+
+[Watch the 30-second demo](https://youssef-ali-elfar.github.io/suitedrift/#video) · [Install Beta 3](#try-it) · [MIT license](LICENSE)
+
+[![Watch SuiteDrift identify a stale test result](docs/preview.png)](https://youssef-ali-elfar.github.io/suitedrift/#video)
 
 ## Run the demo
 
-From this checkout with Git and Python 3.11+, run the demo without installing
-SuiteDrift.
+With Git and Python 3.11+, run this from a folder where you want a new checkout.
+No package installation is needed.
 
-    python demo.py
+```sh
+git clone --depth 1 --branch v0.9.0b3 https://github.com/youssef-ali-elfar/suitedrift.git
+cd suitedrift
+python demo.py
+```
 
-The demo edits a price in a temporary Git repository. Watch one test result
-turn stale, then follow the import path to the test worth rerunning. Your
-own worktree and saved results stay untouched.
-
-[![SuiteDrift demo preview](docs/preview.png)](docs/preview.png)
-
-[Watch the demo](https://youssef-ali-elfar.github.io/suitedrift/#video) · [Download Beta 3](https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b3) · [MIT license](LICENSE)
-[View the page source](site/index.html).
+The demo changes a price from 10 to 12 in a temporary repository.
+Look for `unit  STALE` and the suggestion to rerun `test_price.py`.
+The failing integration suite shows `UNKNOWN`. Your own project stays untouched.
 
 [Quick start](#try-it) · [Dashboard](#see-every-suite-at-once) · [Test suggestions](#which-tests-should-i-run-first) · [GitHub Actions](#github-actions) · [MCP](#optional-mcp-integration)
 
 | Last run | Current files | What to do |
 | --- | --- | --- |
-| Passed | `MATCH` | Continue with the recorded result. |
+| Passed | `MATCH` | The files in scope still match. Check environment changes separately. |
 | Passed | `STALE` | Inspect the edits and rerun tests. |
 | Failed, missing or scope changed | `UNKNOWN` | Rerun the original suite command. |
 
 ## Try it
 
-**Beta 3.** Install from this checkout or the supplied wheel in a fresh virtual environment. The distribution, command and repository are named `suitedrift`. See [the upgrade notes](UPGRADE.md) for previous beta installations.
+In your project's virtual environment, install the [Beta 3 wheel](https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b3) directly from GitHub.
+You need Git and Python 3.11+. [Upgrading from RelayCheck?](UPGRADE.md)
 
-With Git and Python 3.11+ in a virtual environment, install from this checkout.
+```sh
+python -m pip install https://github.com/youssef-ali-elfar/suitedrift/releases/download/v0.9.0b3/suitedrift-0.9.0b3-py3-none-any.whl
+```
 
-    python -m pip install .
+From a trusted Git project that uses Python unittest, run the following commands.
+
     suitedrift run python -m unittest -v
     suitedrift check --json
 
