@@ -47,6 +47,20 @@ class SuggestIntegration(unittest.TestCase):
     def test_missing_baseline(self):
         self.suggest("UNKNOWN", True)
 
+    def test_mixed_project_and_full_suite_rule(self):
+        self.write("model.py", "x = 0")
+        self.write("test_model.py", "import model")
+        self.write("src/price.ts", "export const x = 0")
+        self.write("price.spec.ts", "import './src/price'")
+        self.baseline()
+        self.write("model.py", "x = 1")
+        self.write("src/price.ts", "export const x = 1")
+        self.assertEqual(set(self.suggest("STALE", False)), {"test_model.py", "price.spec.ts"})
+        self.write("relaycheck.toml", 'full_suite_on = ["src/*"]')
+        self.baseline()
+        self.write("src/price.ts", "export const x = 2")
+        self.assertIn("price.spec.ts", self.suggest("STALE", True))
+
     def test_direct_and_transitive_without_execution(self):
         self.write("model.py", "value = 1\n")
         self.write("service.py", "from model import value\n")

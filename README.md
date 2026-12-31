@@ -73,10 +73,10 @@ successful command. Both `FAIL` and `CHANGED` invalidate the suite's baseline.
 In the example, `check` returns `UNKNOWN` even though history contains a pass.
 Use `check` to see paths that differ from the latest valid successful run.
 
-## Which Python tests should I run first?
+## Which tests should I run first?
 
 After editing code, use `relaycheck suggest [--suite NAME] [--json]` to
-trace Python imports from tests to files changed since the suite's baseline.
+trace Python, JavaScript and TypeScript imports from tests to files changed since the suite's baseline.
 
     relaycheck suggest
     relaycheck suggest --suite unit --json
@@ -101,6 +101,27 @@ Suggestions help prioritize tests. Static imports can miss runtime dependencies
 and cannot establish coverage. Keep running the full suite in CI. A generated
 report exits 0 regardless of `status`. The command does not run tests.
 
+### JavaScript and TypeScript
+
+RelayCheck follows relative imports, re-exports and literal require calls in
+.js, .jsx, .ts, .tsx, .mjs and .cjs files. It recognizes .test and .spec files
+and files under __tests__. A .js import can lead to a TypeScript source.
+No Node installation is needed. The scanner uses tokens and can miss runtime
+dependencies. Package imports, aliases and dynamic loading can trigger a
+full-suite recommendation even when some test paths are known.
+
+### Project rules
+
+Optionally create `relaycheck.toml` in the Git root. For example,
+
+    full_suite_on = ["src/auth/*", "billing/tax.py"]
+
+Patterns are case-sensitive Python fnmatch patterns on repository-relative
+paths with forward slashes. A star also matches across directories. These
+rules can require more testing, never suppress it. Only full_suite_on is
+accepted. A malformed file triggers a full-suite recommendation on changes.
+Record a new baseline after adding the configuration.
+
 ## Optional MCP integration
 
 Install the MCP extra from the RelayCheck checkout in your virtual environment.
@@ -121,7 +142,7 @@ that support `cwd`, the server entry can look like this.
 
 Run your trusted test suite with `relaycheck run` in that worktree first.
 Ask the agent to call `relaycheck_status` for the current check,
-`relaycheck_history` for recent runs or `relaycheck_suggest` for Python
+`relaycheck_history` for recent runs or `relaycheck_suggest` for Python and JS/TS
 test recommendations. All three tools accept an optional suite
 string. Pass `{"suite":"unit"}` for unit tests or `{}` for the default suite.
 The reports follow the corresponding CLI JSON formats above. No tool

@@ -95,14 +95,20 @@ def acquire_lock(stream):
 
 
 def parse_args(args):
-    parser = argparse.ArgumentParser(prog="relaycheck", allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog="relaycheck", allow_abbrev=False,
+        description="Check which test results still match your Git worktree.")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.7.0")
     actions = parser.add_subparsers(dest="action", required=True)
-    dashboard = actions.add_parser("dashboard", allow_abbrev=False)
+    dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")
     dashboard.set_defaults(suite="default")
-    for name in ("run", "check", "history", "suggest"):
-        sub = actions.add_parser(name, allow_abbrev=False)
-        sub.add_argument("--suite", default="default")
+    descriptions = {"run": "Record a trusted command from the repository root",
+                    "check": "Compare files with the last passing run",
+                    "history": "List up to 20 recent results",
+                    "suggest": "Prioritize Python, JavaScript and TypeScript tests"}
+    for name, description in descriptions.items():
+        sub = actions.add_parser(name, allow_abbrev=False, help=description, description=description)
+        sub.add_argument("--suite", default="default", help="Baseline name (default: default)")
         if name == "run":
             sub.add_argument("command", nargs=argparse.REMAINDER)
         else:
@@ -214,8 +220,39 @@ def show_dashboard(directory, as_json):
     return 0
 
 
+def recommend(files, changed):
+    from fnmatch import fnmatchcase
+    from relaycheck_config import read_config
+    from relaycheck_select import recommend as python_tests
+    from relaycheck_js import recommend as js_tests
+
+    tests, reasons = {}, set()
+    try:
+        patterns = read_config()
+    except ValueError:
+        patterns = []
+        reasons.add("Invalid relaycheck.toml. Check full_suite_on.")
+    py, js = [], []
+    for path in changed:
+        if any(fnmatchcase(path, pattern) for pattern in patterns):
+            reasons.add(f"Full suite required by relaycheck.toml: {path}")
+        if path.endswith(".py"):
+            py.append(path)
+        elif path.endswith((".js", ".jsx", ".ts", ".tsx", ".cjs", ".mjs")):
+            js.append(path)
+        else:
+            reasons.add(f"Unsupported change: {path}")
+    for analyzer, targets in ((python_tests, py), (js_tests, js)):
+        if targets:
+            advice = analyzer(files, targets)
+            tests.update(advice["tests"])
+            reasons.update(advice["reasons"])
+            if advice["full_suite"] and not advice["reasons"]:
+                reasons.add("Incomplete dependency information")
+    return dict(tests=dict(sorted(tests.items())), full_suite=bool(reasons), reasons=sorted(reasons))
+
+
 def suggest(options, current=None, changed=None):
-    from relaycheck_select import recommend
 
     result = dict(suite=options.suite, status="UNKNOWN", tests={}, full_suite=True,
                   reasons=["No usable baseline. Run the full suite."], changed=changed or [])
