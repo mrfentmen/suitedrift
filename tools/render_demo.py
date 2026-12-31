@@ -34,7 +34,7 @@ scenes = [
      [("$ suitedrift suggest --suite unit",ink), ("Suggested tests to run first",muted), ("test_score.py  ->  score.py",cyan)]),
     ("The rerun caught it.", "The test still expects 2. The code now returns 3.", "RERUN",
      [("$ suitedrift run --suite unit python -B -m unittest",ink), ("AssertionError: 3 != 2",amber), ("FAILED (failures=1)", "#ff9fbd")]),
-    ("SuiteDrift", "Know when a passing result goes stale.", "PRIVATE BETA",
+    ("SuiteDrift", "Know when a passing result goes stale.", "BETA 3",
      [("Python   /   JavaScript   /   TypeScript",cyan), ("CLI      /   MCP          /   GitHub Actions",muted), ("Try the offline handoff exercise.",ink)])
 ]
 

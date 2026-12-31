@@ -1,8 +1,8 @@
-# SuiteDrift 0.9.0b3 private beta
+# SuiteDrift 0.9.0b3 beta
 
 Can a second coding agent tell when a passing test result is out of date? Try this five-minute exercise in a disposable directory outside your projects.
 
-## Install the private wheel
+## Install the wheel
 
 Use Git and Python 3.11 or newer. Place the supplied wheel in the disposable directory and open a terminal there.
 

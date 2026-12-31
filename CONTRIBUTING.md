@@ -1,6 +1,6 @@
 # Contributing to SuiteDrift
 
-Use a branch in the private repository. Keep each change focused on one observable behavior. For security concerns, follow [SECURITY.md](SECURITY.md) before opening an issue or pull request.
+Use a separate branch. Keep each change focused on one observable behavior. For security concerns, follow [SECURITY.md](SECURITY.md) before opening an issue or pull request.
 
 ## Set up
 

@@ -2,7 +2,7 @@
 
 [![Test](https://github.com/youssef-ali-elfar/suitedrift/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/youssef-ali-elfar/suitedrift/actions/workflows/test.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
-![Private beta](https://img.shields.io/badge/status-private%20beta-6741D9)
+![Beta](https://img.shields.io/badge/status-beta-6741D9)
 
 **Your tests passed. Has the code changed since?**
 
@@ -39,7 +39,7 @@ and play `demo.mp4` or open `index.html` for the interactive preview.
 
 ## Try it
 
-**Private beta.** Install from this checkout or the supplied wheel in a fresh virtual environment. The distribution, command and repository are named `suitedrift`. See [the upgrade notes](UPGRADE.md) for previous beta installations.
+**Beta 3.** Install from this checkout or the supplied wheel in a fresh virtual environment. The distribution, command and repository are named `suitedrift`. See [the upgrade notes](UPGRADE.md) for previous beta installations.
 
 With Git and Python 3.11+ in a virtual environment, install from this checkout.
 
@@ -177,7 +177,7 @@ It writes test suggestions to the GitHub Actions job summary only. It does
 not post a PR comment or run your tests. Keep your regular test job enabled.
 
 Replace `<reviewed SHA>` with the full commit SHA of the SuiteDrift revision
-you reviewed. While SuiteDrift is private, the calling repository must have
+you reviewed. For private installations, the calling repository must have
 access to use its actions.
 
 ```yaml
