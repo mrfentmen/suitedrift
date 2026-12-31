@@ -8,7 +8,7 @@ import tempfile
 
 
 def codex(env, root, server):
-    home = root / "codex"
+    home = root.parent / "codex"
     home.mkdir()
     env = dict(env, CODEX_HOME=str(home))
     (home / "config.toml").write_text(
@@ -67,6 +67,9 @@ def main():
         info = run("claude", "mcp", "get", "relaycheck")
         print(info, flush=True)
         assert "Connected" in info
+        direct = subprocess.run(["relaycheck", "check", "--json"], cwd=root, env=env,
+                                capture_output=True, text=True)
+        assert direct.returncode == 1 and json.loads(direct.stdout)["changed"] == ["score.py"], direct
         codex(env, root, server)
 
 
