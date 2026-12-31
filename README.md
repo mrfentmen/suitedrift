@@ -23,9 +23,37 @@ trusted commands. Edit a source file, then check again. Example output follows.
 | 1 | STALE | Review the changed paths and rerun the suite. |
 | 2 | UNKNOWN | Check stderr and run the suite to establish a new baseline. |
 
-Use plain relaycheck check for human-readable output. A failed command clears
-the old result. A run that leaves files changed cannot produce a fresh result.
-Older prototype records require one new run after upgrade.
+Use `relaycheck check` for human-readable output.
+
+## Named suites and history
+
+Give each command a separate suite so a lint run leaves your test result intact.
+Place `--suite NAME` before the command you want to run.
+
+    relaycheck run --suite unit python -m unittest -v
+    relaycheck run --suite lint ruff check .
+    relaycheck check --suite unit --json
+    relaycheck history --suite unit --json
+
+Suite names are case-sensitive and must match `[a-zA-Z0-9_-]{1,48}`. Omitting
+`--suite` selects `default`, which retains your existing baseline on upgrade.
+Reusing a suite name for another command replaces that suite's baseline.
+
+`history` lists up to 20 runs per suite, newest first. For example,
+
+    {
+      "suite": "unit",
+      "history": [
+        {"status":"FAIL","command":"python","recorded_at":"2026-12-31T09:10:00Z","exit_code":1},
+        {"status":"PASS","command":"python","recorded_at":"2026-12-31T09:00:00Z","exit_code":0}
+      ]
+    }
+
+`PASS` records a successful command with stable files. `FAIL` records a failed
+command. `CHANGED` means files differed between the start and end of a
+successful command. Both `FAIL` and `CHANGED` invalidate the suite's baseline.
+In the example, `check` returns `UNKNOWN` even though history contains a pass.
+Use `check` to see paths that differ from the latest valid successful run.
 
 ## Optional MCP integration
 
@@ -46,13 +74,16 @@ that support `cwd`, the server entry can look like this.
     }
 
 Run your trusted test suite with `relaycheck run` in that worktree first.
-Ask the agent to call the only tool, `relaycheck_status`, with `{}`. Its JSON
-report follows the same status format as `relaycheck check --json` above.
-The tool cannot run tests, refresh the baseline or select another repository.
+Ask the agent to call `relaycheck_status` for the current check or
+`relaycheck_history` for recent runs. Both tools accept an optional suite
+string. Pass `{"suite":"unit"}` for unit tests or `{}` for the default suite.
+The reports follow the corresponding CLI JSON formats above. Neither tool
+can run tests, refresh the baseline or select another repository.
 If the client inherits its working directory, start it from the target worktree.
 
 The server reads files locally to compare hashes. The client receives the
-report, including changed paths and any recorded executable name and timestamp.
+report, which can include suite names, changed paths, executable names,
+timestamps, outcomes and exit codes.
 It may forward these details to a model provider. Use a trusted client and
 check its data settings before connecting a private project.
 
@@ -64,10 +95,6 @@ a second `relaycheck run` exits with code 2 without starting its command.
 finish and check again. The operating system releases the lock when the
 RelayCheck process exits, even if it crashes.
 
-Each worktree keeps one result. Running a different command replaces the
-previous result. For example, a successful lint run after a test run means
-`MATCH` now refers to lint.
-
 ## What a match covers
 
 RelayCheck reads tracked and nonignored untracked files before and after a run.
@@ -75,7 +102,7 @@ It stores paths, SHA-256 hashes, a UTC timestamp and the executable name in the
 worktree Git directory. Arguments and command output stay out of the record.
 Paths can be sensitive. Review them before sharing reports.
 
-A match alone cannot identify the suite, prove coverage or
+A match alone cannot verify which arguments ran, prove coverage or
 authenticate a local record. Ignored files, external dependencies, environment,
 permissions, index-only changes and transient edits are outside this check.
 Symlinks and submodules are unsupported. Keep independent CI checks enabled.

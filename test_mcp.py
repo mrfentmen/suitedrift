@@ -27,14 +27,19 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                 async with ClientSession(reader, writer) as session:
                     await session.initialize()
                     tools = await session.list_tools()
-                    self.assertEqual([t.name for t in tools.tools], ["relaycheck_status"])
+                    self.assertCountEqual([t.name for t in tools.tools],
+                                          ["relaycheck_status", "relaycheck_history"])
 
-                    async def check(status, changed):
-                        response = await session.call_tool("relaycheck_status", {})
+                    async def call(name, **params):
+                        response = await session.call_tool(name, params)
                         self.assertFalse(response.isError, response.content)
                         data = getattr(response, "structuredContent", None)
-                        if not data or "status" not in data:
+                        if not data or not ("status" in data or "history" in data):
                             data = json.loads(response.content[0].text)
+                        return data
+
+                    async def check(status, changed, **params):
+                        data = await call("relaycheck_status", **params)
                         self.assertEqual(data["status"], status)
                         self.assertEqual(data["changed"], changed)
 
@@ -48,3 +53,17 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     await check("MATCH", [])
                     source.write_text("two")
                     await check("STALE", ["example.txt"])
+                    await check("UNKNOWN", [], suite="lint")
+                    await asyncio.to_thread(
+                        subprocess.run,
+                        [sys.executable, str(cli), "run", "--suite", "lint",
+                         sys.executable, "-c", "pass"],
+                        cwd=directory, check=True, timeout=20,
+                    )
+                    await check("MATCH", [], suite="lint")
+                    await check("STALE", ["example.txt"])
+                    result = await call("relaycheck_history", suite="lint")
+                    self.assertEqual(result["suite"], "lint")
+                    self.assertEqual([r["status"] for r in result["history"]], ["PASS"])
+                    rejected = await session.call_tool("relaycheck_history", {"suite": "../bad"})
+                    self.assertTrue(rejected.isError)
