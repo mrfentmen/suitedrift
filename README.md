@@ -27,6 +27,35 @@ Use plain relaycheck check for human-readable output. A failed command clears
 the old result. A run that leaves files changed cannot produce a fresh result.
 Older prototype records require one new run after upgrade.
 
+## Optional MCP integration
+
+Install the MCP extra from the RelayCheck checkout in your virtual environment.
+
+    python -m pip install '.[mcp]'
+
+Configure your MCP client to launch a local **stdio** server. Use the absolute
+path to `relaycheck-mcp` in the virtual environment (`Scripts\relaycheck-mcp.exe`
+on Windows or `bin/relaycheck-mcp` on macOS and Linux). Pass no arguments.
+Set the working directory to the repository you want to check. For clients
+that support `cwd`, the server entry can look like this.
+
+    {
+      "command": "/home/me/.venv/bin/relaycheck-mcp",
+      "args": [],
+      "cwd": "/home/me/projects/my-app"
+    }
+
+Run your trusted test suite with `relaycheck run` in that worktree first.
+Ask the agent to call the only tool, `relaycheck_status`, with `{}`. Its JSON
+report follows the same status format as `relaycheck check --json` above.
+The tool cannot run tests, refresh the baseline or select another repository.
+If the client inherits its working directory, start it from the target worktree.
+
+The server reads files locally to compare hashes. The client receives the
+report, including changed paths and any recorded executable name and timestamp.
+It may forward these details to a model provider. Use a trusted client and
+check its data settings before connecting a private project.
+
 ## Concurrent runs
 
 RelayCheck allows one active run per Git worktree. While it holds the lock,
