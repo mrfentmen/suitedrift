@@ -25,6 +25,24 @@ trusted commands. Edit a source file, then check again. Example output follows.
 
 Use `relaycheck check` for human-readable output.
 
+## See every suite at once
+
+    relaycheck dashboard
+    relaycheck dashboard --json
+
+Run `python demo.py` from this checkout for a temporary Git project with
+three different outcomes. The demo leaves your own results untouched.
+
+The dashboard reads file contents at most once for all suites combined.
+LAST RUN describes what happened then. STATUS compares the saved baseline
+with the files now. A passing suite can be STALE after an edit. A failed
+run leaves UNKNOWN because it clears that suite's baseline. The default
+suite appears even before its first run.
+
+JSON includes changed paths per suite. A generated dashboard exits 0 even
+if some results are stale. Use `relaycheck check --suite unit` to gate a job.
+Set NO_COLOR to disable terminal colors.
+
 ## Named suites and history
 
 Give each command a separate suite so a lint run leaves your test result intact.
@@ -86,6 +104,9 @@ report, which can include suite names, changed paths, executable names,
 timestamps, outcomes and exit codes.
 It may forward these details to a model provider. Use a trusted client and
 check its data settings before connecting a private project.
+
+Call `relaycheck_dashboard` with no arguments for the combined report.
+It includes changed paths for all suites in the selected worktree.
 
 ## Concurrent runs
 

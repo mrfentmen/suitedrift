@@ -97,6 +97,9 @@ def acquire_lock(stream):
 def parse_args(args):
     parser = argparse.ArgumentParser(prog="relaycheck", allow_abbrev=False)
     actions = parser.add_subparsers(dest="action", required=True)
+    dashboard = actions.add_parser("dashboard", allow_abbrev=False)
+    dashboard.add_argument("--json", action="store_true")
+    dashboard.set_defaults(suite="default")
     for name in ("run", "check", "history"):
         sub = actions.add_parser(name, allow_abbrev=False)
         sub.add_argument("--suite", default="default")
@@ -148,6 +151,69 @@ def show_history(path, options):
     return 0
 
 
+def suite_records(directory):
+    records = {"default": directory / "relaycheck.json"}
+    for path in directory.iterdir():
+        match = re.fullmatch(r"relaycheck-((?:[0-9a-f]{2}){1,48})(?:\.history)?\.json", path.name)
+        if not match:
+            continue
+        raw = bytes.fromhex(match[1])
+        if re.fullmatch(rb"[a-zA-Z0-9_-]+", raw) and raw != b"default":
+            records[raw.decode("ascii")] = directory / f"relaycheck-{match[1]}.json"
+    return sorted(records.items())
+
+
+def changed_paths(old, new):
+    return sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
+
+
+def dashboard_rows(directory):
+    current = None
+    for suite, record in suite_records(directory):
+        try:
+            history = read_history(record.with_suffix(".history.json"))
+        except (ValueError, OSError, RecursionError):
+            history = []
+        latest = history[0] if history else {}
+        row = dict(suite=suite, status="UNKNOWN", changed=[], last_result=latest.get("status"),
+                   command=latest.get("command"), recorded_at=latest.get("recorded_at"))
+        try:
+            data = load_record(record)
+        except (ValueError, OSError, RecursionError):
+            yield row
+            continue
+        if current is None:
+            current = snapshot()
+        changed = changed_paths(data["files"], current)
+        row.update(status="STALE" if changed else "MATCH", changed=changed,
+                   command=data["command"], recorded_at=data["recorded_at"])
+        yield row
+
+
+def show_dashboard(directory, as_json):
+    rows = list(dashboard_rows(directory))
+    if as_json:
+        print(json.dumps({"suites": rows}))
+        return 0
+    colors = {"MATCH": 32, "STALE": 33, "UNKNOWN": 90}
+    color = sys.stdout.isatty() and "NO_COLOR" not in os.environ and os.getenv("TERM") != "dumb"
+    width = max(len(row["suite"]) for row in rows)
+    summary = "  |  ".join(f"{sum(r['status'] == s for r in rows)} {s}" for s in colors)
+    print(f"RelayCheck  /  {summary}\n")
+    header = f"{'SUITE':<{width}}  STATUS   LAST RUN  CHANGED  RECORDED (UTC)"
+    print(header)
+    print("-" * (len(header) + 2))
+    for row in rows:
+        status = row["status"]
+        label = status.ljust(7)
+        if color:
+            label = f"\033[{colors[status]}m{label}\033[0m"
+        count = "-" if status == "UNKNOWN" else str(len(row["changed"]))
+        stamp = (row["recorded_at"] or "-")[:16].replace("T", " ")
+        print(f"{row['suite']:<{width}}  {label}  {row['last_result'] or '-':<8}  {count:>7}  {stamp}")
+    return 0
+
+
 def main(args):
     options = parse_args(args)
     checking = options.action == "check"
@@ -165,13 +231,14 @@ def main(args):
                 if checking:
                     return report("UNKNOWN", [], {}, options.json)
                 return 2
+            if options.action == "dashboard":
+                return show_dashboard(Path(directory), options.json)
             if options.action == "history":
                 return show_history(history, options)
             if options.action == "run":
                 return run_command(record, history, options.command)
             data = load_record(record)
-            old, new = data["files"], snapshot()
-            changed = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
+            changed = changed_paths(data["files"], snapshot())
             return report("STALE" if changed else "MATCH", changed, data, options.json)
     except (ValueError, OSError, subprocess.CalledProcessError, RecursionError) as error:
         if not checking:

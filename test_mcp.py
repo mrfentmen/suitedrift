@@ -28,13 +28,13 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     await session.initialize()
                     tools = await session.list_tools()
                     self.assertCountEqual([t.name for t in tools.tools],
-                                          ["relaycheck_status", "relaycheck_history"])
+                                          ["relaycheck_status", "relaycheck_history", "relaycheck_dashboard"])
 
                     async def call(name, **params):
                         response = await session.call_tool(name, params)
                         self.assertFalse(response.isError, response.content)
                         data = getattr(response, "structuredContent", None)
-                        if not data or not ("status" in data or "history" in data):
+                        if not data or not ("status" in data or "history" in data or "suites" in data):
                             data = json.loads(response.content[0].text)
                         return data
 
@@ -61,6 +61,9 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                         cwd=directory, check=True, timeout=20,
                     )
                     await check("MATCH", [], suite="lint")
+                    overview = await call("relaycheck_dashboard")
+                    self.assertEqual({r["suite"]: r["status"] for r in overview["suites"]},
+                                     {"default": "STALE", "lint": "MATCH"})
                     await check("STALE", ["example.txt"])
                     result = await call("relaycheck_history", suite="lint")
                     self.assertEqual(result["suite"], "lint")
