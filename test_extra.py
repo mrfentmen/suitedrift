@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 
@@ -36,6 +37,36 @@ class JsonHandoff(unittest.TestCase):
 
     def test_missing_result(self):
         self.check("UNKNOWN")
+
+    def test_overlapping_runs(self):
+        self.invoke("run", sys.executable, "-c", "pass")
+        ready = self.root / ".git" / "ready"
+        worker = """
+from pathlib import Path
+import time
+Path('.git/ready').touch()
+deadline = time.monotonic() + 45
+while not Path('.git/release').exists():
+    if time.monotonic() > deadline:
+        raise TimeoutError('No release signal')
+    time.sleep(0.05)
+"""
+        with subprocess.Popen(
+            [sys.executable, str(CLI), "run", sys.executable, "-c", worker],
+            cwd=self.root,
+        ) as first:
+            try:
+                deadline = time.monotonic() + 20
+                while not ready.exists():
+                    self.assertIsNone(first.poll())
+                    self.assertLess(time.monotonic(), deadline, "Worker never started")
+                    time.sleep(0.05)
+                self.invoke("run", sys.executable, "-c", "pass", expected=2)
+                self.check("UNKNOWN")
+            finally:
+                (self.root / ".git" / "release").touch()
+            self.assertEqual(first.wait(timeout=20), 0)
+        self.check("MATCH")
 
     def test_corrupt_result(self):
         for content in ("{", "{}"):

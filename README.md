@@ -27,6 +27,18 @@ Use plain relaycheck check for human-readable output. A failed command clears
 the old result. A run that leaves files changed cannot produce a fresh result.
 Older prototype records require one new run after upgrade.
 
+## Concurrent runs
+
+RelayCheck allows one active run per Git worktree. While it holds the lock,
+a second `relaycheck run` exits with code 2 without starting its command.
+`relaycheck check` reports `UNKNOWN` (exit 2). Wait for the active run to
+finish and check again. The operating system releases the lock when the
+RelayCheck process exits, even if it crashes.
+
+Each worktree keeps one result. Running a different command replaces the
+previous result. For example, a successful lint run after a test run means
+`MATCH` now refers to lint.
+
 ## What a match covers
 
 RelayCheck reads tracked and nonignored untracked files before and after a run.
@@ -34,8 +46,7 @@ It stores paths, SHA-256 hashes, a UTC timestamp and the executable name in the
 worktree Git directory. Arguments and command output stay out of the record.
 Paths can be sensitive. Review them before sharing reports.
 
-Use one runner per worktree. Each run replaces the previous result, even for
-different commands. A match alone cannot identify the suite, prove coverage or
+A match alone cannot identify the suite, prove coverage or
 authenticate a local record. Ignored files, external dependencies, environment,
 permissions, index-only changes and transient edits are outside this check.
 Symlinks and submodules are unsupported. Keep independent CI checks enabled.

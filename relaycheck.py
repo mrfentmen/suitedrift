@@ -88,6 +88,17 @@ def report(status, changed, data, as_json):
     return {"MATCH": 0, "STALE": 1, "UNKNOWN": 2}[status]
 
 
+def acquire_lock(stream):
+    """Lock the same inode until close. Never unlink the lock file."""
+    if os.name == "nt":
+        import msvcrt
+        stream.seek(0)
+        msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
 def main(args):
     checking = args in (["check"], ["check", "--json"])
     if not checking and (args[:1] != ["run"] or len(args) < 2):
@@ -96,7 +107,16 @@ def main(args):
         os.chdir(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\r\n")))
         directory = os.fsdecode(git("rev-parse", "--absolute-git-dir").rstrip(b"\r\n"))
         record = Path(directory) / "relaycheck.json"
-        if checking:
+        with (Path(directory) / "relaycheck.lock").open("a+b") as lock:
+            try:
+                acquire_lock(lock)
+            except OSError as error:
+                print(f"RelayCheck busy or lock unavailable: {error}", file=sys.stderr)
+                if checking:
+                    return report("UNKNOWN", [], {}, "--json" in args)
+                return 2
+            if not checking:
+                return run_command(record, args)
             data = load_record(record)
             old, new = data["files"], snapshot()
             changed = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
@@ -107,6 +127,8 @@ def main(args):
         print(f"Cannot verify: {error}", file=sys.stderr)
         return report("UNKNOWN", [], {}, "--json" in args)
 
+
+def run_command(record, args):
     record.unlink(missing_ok=True)
     before = snapshot()
     status = subprocess.run(args[1:]).returncode
