@@ -27,6 +27,9 @@ def main():
         source = root / "price.py"
         source.write_text("price = 10\n", encoding="utf-8")
         run("git", "add", "-f", "price.py")
+        (root / "test_price.py").write_text(
+            "from price import price\n\ndef test_price():\n    assert price == 10\n", encoding="utf-8")
+        run("git", "add", "-f", "test_price.py")
 
         def test(price, *options, expected=0):
             code = f"from price import price; raise SystemExit(int(price != {price}))"
@@ -58,6 +61,10 @@ def main():
         print("Changed price.py from 10 to 12 after the unit run.")
         print("The default suite expects 12. The integration test still expects 10.")
         print(run(sys.executable, cli, "dashboard"), end="")
+        advice = json.loads(run(sys.executable, cli, "suggest", "--suite", "unit", "--json"))
+        if advice["tests"] != {"test_price.py": ["test_price.py", "price.py"]} or advice["full_suite"]:
+            raise ValueError(f"Unexpected recommendation: {advice}")
+        print(run(sys.executable, cli, "suggest", "--suite", "unit"), end="")
 
 
 if __name__ == "__main__":

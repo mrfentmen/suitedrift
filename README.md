@@ -73,6 +73,34 @@ successful command. Both `FAIL` and `CHANGED` invalidate the suite's baseline.
 In the example, `check` returns `UNKNOWN` even though history contains a pass.
 Use `check` to see paths that differ from the latest valid successful run.
 
+## Which Python tests should I run first?
+
+After editing code, use `relaycheck suggest [--suite NAME] [--json]` to
+trace Python imports from tests to files changed since the suite's baseline.
+
+    relaycheck suggest
+    relaycheck suggest --suite unit --json
+
+For example, after editing `price.py`, a report might include these fields.
+
+    {
+      "status": "STALE",
+      "tests": {
+        "tests/test_cart.py": ["tests/test_cart.py", "cart.py", "price.py"]
+      },
+      "full_suite": false,
+      "reasons": []
+    }
+
+Each key in `tests` names a suggested test file. Its array shows one import
+path from that test to a changed file. Here the cart test imports the cart
+module, which imports the pricing code. If `full_suite` is true, run the
+entire suite and check `reasons` for sources of uncertainty.
+
+Suggestions help prioritize tests. Static imports can miss runtime dependencies
+and cannot establish coverage. Keep running the full suite in CI. A generated
+report exits 0 regardless of `status`. The command does not run tests.
+
 ## Optional MCP integration
 
 Install the MCP extra from the RelayCheck checkout in your virtual environment.
@@ -92,15 +120,16 @@ that support `cwd`, the server entry can look like this.
     }
 
 Run your trusted test suite with `relaycheck run` in that worktree first.
-Ask the agent to call `relaycheck_status` for the current check or
-`relaycheck_history` for recent runs. Both tools accept an optional suite
+Ask the agent to call `relaycheck_status` for the current check,
+`relaycheck_history` for recent runs or `relaycheck_suggest` for Python
+test recommendations. All three tools accept an optional suite
 string. Pass `{"suite":"unit"}` for unit tests or `{}` for the default suite.
-The reports follow the corresponding CLI JSON formats above. Neither tool
+The reports follow the corresponding CLI JSON formats above. No tool
 can run tests, refresh the baseline or select another repository.
 If the client inherits its working directory, start it from the target worktree.
 
 The server reads files locally to compare hashes. The client receives the
-report, which can include suite names, changed paths, executable names,
+report, which can include suite names, changed paths, import paths, executable names,
 timestamps, outcomes and exit codes.
 It may forward these details to a model provider. Use a trusted client and
 check its data settings before connecting a private project.

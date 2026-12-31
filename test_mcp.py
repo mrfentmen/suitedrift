@@ -28,7 +28,8 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     await session.initialize()
                     tools = await session.list_tools()
                     self.assertCountEqual([t.name for t in tools.tools],
-                                          ["relaycheck_status", "relaycheck_history", "relaycheck_dashboard"])
+                                          ["relaycheck_status", "relaycheck_history", "relaycheck_dashboard",
+                                           "relaycheck_suggest"])
 
                     async def call(name, **params):
                         response = await session.call_tool(name, params)
@@ -44,6 +45,7 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(data["changed"], changed)
 
                     await check("UNKNOWN", [])
+                    self.assertTrue((await call("relaycheck_suggest"))["full_suite"])
                     cli = Path(__file__).resolve().with_name("relaycheck.py")
                     await asyncio.to_thread(
                         subprocess.run,
@@ -53,6 +55,7 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     await check("MATCH", [])
                     source.write_text("two")
                     await check("STALE", ["example.txt"])
+                    self.assertTrue((await call("relaycheck_suggest"))["full_suite"])
                     await check("UNKNOWN", [], suite="lint")
                     await asyncio.to_thread(
                         subprocess.run,
@@ -70,3 +73,7 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual([r["status"] for r in result["history"]], ["PASS"])
                     rejected = await session.call_tool("relaycheck_history", {"suite": "../bad"})
                     self.assertTrue(rejected.isError)
+                    (Path(directory) / "test_new.py").write_text("assert True")
+                    advice = await call("relaycheck_suggest", suite="lint")
+                    self.assertEqual(advice["tests"], {"test_new.py": ["test_new.py"]})
+                    self.assertFalse(advice["full_suite"])

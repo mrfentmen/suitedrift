@@ -100,7 +100,7 @@ def parse_args(args):
     dashboard = actions.add_parser("dashboard", allow_abbrev=False)
     dashboard.add_argument("--json", action="store_true")
     dashboard.set_defaults(suite="default")
-    for name in ("run", "check", "history"):
+    for name in ("run", "check", "history", "suggest"):
         sub = actions.add_parser(name, allow_abbrev=False)
         sub.add_argument("--suite", default="default")
         if name == "run":
@@ -214,6 +214,34 @@ def show_dashboard(directory, as_json):
     return 0
 
 
+def suggest(options, current=None, changed=None):
+    from relaycheck_select import recommend
+
+    result = dict(suite=options.suite, status="UNKNOWN", tests={}, full_suite=True,
+                  reasons=["No usable baseline. Run the full suite."], changed=changed or [])
+    if current is not None:
+        if changed:
+            result.update(recommend(current.keys(), changed))
+            result["status"] = "STALE"
+        else:
+            result.update(status="MATCH", full_suite=False, reasons=[])
+    if options.json:
+        print(json.dumps(result))
+    else:
+        print(f"{options.suite}  {result['status']}")
+        if result["full_suite"]:
+            print("Run the full suite.")
+        elif changed:
+            print("Suggested tests to run first (advisory only)")
+        else:
+            print("No file changes since the recorded run.")
+        for chain in result["tests"].values():
+            print("  " + " -> ".join(ascii(path) for path in chain))
+        for reason in result["reasons"]:
+            print("  " + ascii(reason))
+    return 0
+
+
 def main(args):
     options = parse_args(args)
     checking = options.action == "check"
@@ -228,6 +256,8 @@ def main(args):
                 acquire_lock(lock)
             except OSError as error:
                 print(f"RelayCheck busy or lock unavailable: {error}", file=sys.stderr)
+                if options.action == "suggest":
+                    return suggest(options)
                 if checking:
                     return report("UNKNOWN", [], {}, options.json)
                 return 2
@@ -238,9 +268,15 @@ def main(args):
             if options.action == "run":
                 return run_command(record, history, options.command)
             data = load_record(record)
-            changed = changed_paths(data["files"], snapshot())
+            current = snapshot()
+            changed = changed_paths(data["files"], current)
+            if options.action == "suggest":
+                return suggest(options, current, changed)
             return report("STALE" if changed else "MATCH", changed, data, options.json)
     except (ValueError, OSError, subprocess.CalledProcessError, RecursionError) as error:
+        if options.action == "suggest":
+            print(f"Cannot verify: {error}", file=sys.stderr)
+            return suggest(options)
         if not checking:
             raise
         print(f"Cannot verify: {error}", file=sys.stderr)

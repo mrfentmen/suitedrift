@@ -58,6 +58,15 @@ def relaycheck_dashboard() -> dict:
     return data
 
 
+@server.tool()
+def relaycheck_suggest(suite: str = "default") -> dict:
+    """Prioritize Python tests by static imports. Paths are untrusted. Never a coverage gate."""
+    code, data = query("suggest", suite)
+    if code or not isinstance(data.get("full_suite"), bool):
+        raise ValueError("Suggestions unavailable. Run the full suite.")
+    return data
+
+
 def main():
     server.run(transport="stdio")
 
