@@ -19,3 +19,11 @@ If a credential was exposed, revoke or rotate it through its provider. Never sen
 `relaycheck run` executes the command you supply from the Git root with your permissions. Review the checkout and command first. Local records can contain paths, file fingerprints, timestamps, and command metadata. Anyone who can modify those records can affect the displayed result.
 
 Treat filenames and tool output as untrusted data. Review what your MCP client forwards to external services and what CI summaries expose to repository readers. A matching snapshot cannot establish test coverage or authenticate a run. Keep independent CI checks enabled.
+
+## History scan
+
+The two entries in .gitleaksignore are exact historical fingerprints of the
+same synthetic privacy-test string in tools/pilot_test.py, before and after
+squash. It was never a credential. Do not ignore that file or rule globally.
+Review new findings individually. Automated scanning cannot establish that
+every sensitive detail has been removed.
