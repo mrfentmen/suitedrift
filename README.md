@@ -1,10 +1,33 @@
 ![RelayCheck](relaycheck.svg)
 
+[![Test](https://github.com/youssef-ali-elfar/relaycheck/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/youssef-ali-elfar/relaycheck/actions/workflows/test.yml)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![Private beta](https://img.shields.io/badge/status-private%20beta-6741D9)
+
 **Your tests passed. Has the code changed since?**
 
 RelayCheck compares the files in your Git worktree with the ones present
 when your tests passed. Hand work to another developer or coding agent with
 a list of changed paths and a suggestion for which tests to rerun first.
+
+## Run the demo
+
+From this checkout with Git and Python 3.11+, run the demo without installing
+RelayCheck.
+
+    python demo.py
+
+The demo edits a price in a temporary Git repository. Watch one test result
+turn stale, then follow the import path to the test worth rerunning. Your
+own worktree and saved results stay untouched.
+
+[![RelayCheck demo preview](docs/preview.png)](docs/preview.png)
+
+**Watch the video.** Sign in with repository access and open the latest
+successful run on [GitHub Actions](https://github.com/youssef-ali-elfar/relaycheck/actions/workflows/test.yml?query=branch%3Amain+is%3Asuccess).
+Under **Artifacts**, download `relaycheck-launch-preview`. Extract the ZIP
+and play `demo.mp4` or open `index.html` for the interactive preview.
+[View the page source](site/index.html).
 
 [Quick start](#try-it) · [Dashboard](#see-every-suite-at-once) · [Test suggestions](#which-tests-should-i-run-first) · [GitHub Actions](#github-actions) · [MCP](#optional-mcp-integration)
 
@@ -15,6 +38,11 @@ a list of changed paths and a suggestion for which tests to rerun first.
 | Failed, missing or scope changed | `UNKNOWN` | Rerun the original suite command. |
 
 ## Try it
+
+**Private beta.** The PyPI project named `relaycheck` belongs to a different
+product. Use a fresh virtual environment and install only from this checkout
+or the private wheel. The distribution name is `relaycheck-cli`. The command
+remains `relaycheck`. Do not install the two projects together.
 
 With Git and Python 3.11+ in a virtual environment, install from this checkout.
 
@@ -40,9 +68,6 @@ Use `relaycheck check` for human-readable output.
 
     relaycheck dashboard
     relaycheck dashboard --json
-
-Run `python demo.py` from this checkout for a temporary Git project with
-three different outcomes. The demo leaves your own results untouched.
 
 The dashboard reads file contents at most once for all suites combined.
 LAST RUN describes what happened then. STATUS compares the saved baseline
@@ -246,3 +271,8 @@ A match cannot prove coverage or authenticate a local record.
 Ignored files, external dependencies, environment,
 permissions, index-only changes and transient edits are outside this check.
 Symlinks and submodules are unsupported. Keep independent CI checks enabled.
+
+## Feedback and security
+
+See [Contributing](CONTRIBUTING.md) for bug reports and proposed changes.
+Use the [security policy](SECURITY.md) to report a vulnerability privately.

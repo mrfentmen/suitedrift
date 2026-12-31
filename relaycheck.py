@@ -97,7 +97,7 @@ def acquire_lock(stream):
 def parse_args(args):
     parser = argparse.ArgumentParser(prog="relaycheck", allow_abbrev=False,
         description="Check which test results still match your Git worktree.")
-    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b1")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b2")
     actions = parser.add_subparsers(dest="action", required=True)
     dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")

@@ -139,3 +139,38 @@ jobs:
           path: site/
           retention-days: 30
           if-no-files-found: error
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan reachable history for secrets without publishing matches
+        run: |
+          git rev-list --all --count
+          docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact=100 --log-opts=--all --no-banner .
+      - name: Read-only registry checks
+        shell: python
+        run: |
+          import json, urllib.request, urllib.error
+          for name in ("relaycheck", "relaycheck-cli"):
+              try:
+                  with urllib.request.urlopen("https://pypi.org/pypi/" + name + "/json", timeout=15) as r:
+                      data = json.load(r)
+                      print("Registry", name, "listed", data["info"]["version"])
+              except urllib.error.HTTPError as error:
+                  print("Registry", name, error.code, "No name reservation attempted")
+              except (OSError, ValueError):
+                  print("Registry", name, "unknown")
+      - name: Validate issue forms
+        run: |
+          python -m pip install pyyaml
+          python - <<'PY'
+          import pathlib,yaml
+          for path in pathlib.Path(".github/ISSUE_TEMPLATE").glob("*.yml"):
+              form = yaml.safe_load(path.read_text())
+              ids = [field["id"] for field in form["body"] if field["type"] != "markdown"]
+              assert form["name"] and form["description"] and ids and len(ids)==len(set(ids))
+          PY

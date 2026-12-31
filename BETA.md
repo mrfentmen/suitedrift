@@ -1,4 +1,4 @@
-# RelayCheck 0.9.0b1 private beta
+# RelayCheck 0.9.0b2 private beta
 
 Can a second coding agent tell when a passing test result is out of date? Try this five-minute exercise in a disposable directory outside your projects.
 
@@ -13,11 +13,11 @@ python -m venv .venv
 Activate with `.\.venv\Scripts\Activate.ps1` in PowerShell or `. .venv/bin/activate` on macOS and Linux.
 
 ```sh
-python -m pip install ./relaycheck-0.9.0b1-py3-none-any.whl
-python -m pip show relaycheck
+python -m pip install ./relaycheck_cli-0.9.0b2-py3-none-any.whl
+python -m pip show relaycheck-cli
 ```
 
-Check that the version is `0.9.0b1`. For optional MCP support, also run `python -m pip install "./relaycheck-0.9.0b1-py3-none-any.whl[mcp]"`. This downloads additional dependencies.
+Check that the version is `0.9.0b2`. For optional MCP support, also run `python -m pip install "./relaycheck_cli-0.9.0b2-py3-none-any.whl[mcp]"`. This downloads additional dependencies.
 
 ## Agent A records a passing run
 

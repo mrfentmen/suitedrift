@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a reproducible problem with RelayCheck.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a disposable example with invented filenames and data.
+        Leave out secrets, private code, personal paths, repository URLs and raw logs.
+        For a security issue, avoid posting exploit details or sensitive data here.
+  - type: input
+    id: version
+    attributes:
+      label: RelayCheck version or commit
+      description: Use the installed version, wheel filename or short commit ID.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the operating system, Python version and Git version if known.
+      placeholder: Windows 11, Python 3.12, Git 2.45
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Describe the smallest example. Include the commands, suite name and file changes if relevant.
+      placeholder: |
+        1. Record a passing run in a temporary Git repository.
+        2. Edit example.py.
+        3. Run relaycheck check.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should RelayCheck have reported or done?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include a short, sanitized status or error message and exit code if available.
+    validations:
+      required: true

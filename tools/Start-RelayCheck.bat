@@ -7,7 +7,7 @@ set "PIP_CONFIG_FILE=nul"
 set "PYLAUNCHER_ALLOW_INSTALL="
 set "NoDefaultCurrentDirectoryInExePath=1"
 set "VENV_PY=.venv\Scripts\python.exe"
-set "WHEEL=relaycheck-0.9.0b1-py3-none-any.whl"
+set "WHEEL=relaycheck_cli-0.9.0b2-py3-none-any.whl"
 if not exist "%WHEEL%" goto missing
 if not exist "pilot.py" goto missing
 git --version >nul 2>&1 || goto git_missing
@@ -24,7 +24,7 @@ py -3 -I -m venv .venv || goto failed
 "%VENV_PY%" -I -c "import sys;sys.exit(sys.version_info < (3,11) or sys.prefix == sys.base_prefix)" >nul 2>&1 || goto failed
 "%VENV_PY%" -I -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]);sys.exit(z.testzip() is not None or 'relaycheck.py' not in z.namelist())" "%WHEEL%" >nul 2>&1 || goto missing
 if not exist ".venv\Scripts\relaycheck.exe" goto install
-"%VENV_PY%" -I -c "import hashlib,json,sys,pathlib,importlib.metadata as m;d=m.distribution('relaycheck');h=json.loads(d.read_text('direct_url.json'))['archive_info']['hashes']['sha256'];sys.exit(h != hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())" "%WHEEL%" >nul 2>&1
+"%VENV_PY%" -I -c "import hashlib,json,sys,pathlib,importlib.metadata as m;d=m.distribution('relaycheck-cli');h=json.loads(d.read_text('direct_url.json'))['archive_info']['hashes']['sha256'];sys.exit(h != hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())" "%WHEEL%" >nul 2>&1
 if not errorlevel 1 goto pilot
 :install
 echo Installing RelayCheck offline...

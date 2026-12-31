@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a change that would improve a RelayCheck workflow.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional examples. Keep secrets, personal data, private code and repository URLs out of the issue.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task, where you get stuck and how often it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful outcome look like?
+      description: Explain what should change. A short example of a command or result can help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround
+      description: If you have one, explain what you do today and what it costs you.
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints or edge cases
+      description: Mention any offline, privacy, platform or compatibility needs that affect this workflow.

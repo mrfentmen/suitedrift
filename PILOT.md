@@ -13,7 +13,7 @@ Extract the entire ZIP into a new writable folder. Double-click `Start-RelayChec
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\relaycheck-0.9.0b1-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\relaycheck_cli-0.9.0b2-py3-none-any.whl
 .\.venv\Scripts\python.exe .\pilot.py
 ```
 
@@ -21,7 +21,7 @@ py -3 -m venv .venv
 
 ```sh
 python3 -m venv .venv
-./.venv/bin/python -m pip install --no-index --no-deps ./relaycheck-0.9.0b1-py3-none-any.whl
+./.venv/bin/python -m pip install --no-index --no-deps ./relaycheck_cli-0.9.0b2-py3-none-any.whl
 ./.venv/bin/python ./pilot.py
 ```
 
