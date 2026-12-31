@@ -12,11 +12,11 @@ def main(wheel):
     if os.name != "nt":
         raise SystemExit("Windows is required for the .bat launcher smoke test.")
     here = Path(__file__).resolve().parent
-    env = dict(os.environ, RELAYCHECK_NO_PAUSE="1", PIP_NO_INDEX="1")
+    env = dict(os.environ, SUITEDRIFT_NO_PAUSE="1", PIP_NO_INDEX="1")
     env.pop("VIRTUAL_ENV", None)
-    with tempfile.TemporaryDirectory(prefix="RelayCheck pilot test ") as tmp:
+    with tempfile.TemporaryDirectory(prefix="SuiteDrift pilot test ") as tmp:
         root = Path(tmp)
-        launcher = "Start-RelayCheck.bat"
+        launcher = "Start-SuiteDrift.bat"
         for name in (launcher, "pilot.py"):
             shutil.copyfile(here / name, root / name)
 
@@ -40,10 +40,10 @@ def main(wheel):
         destination = root / wheel.name
         shutil.copyfile(wheel, destination)
         launch()
-        cli = root / ".venv" / "Scripts" / "relaycheck.exe"
+        cli = root / ".venv" / "Scripts" / "suitedrift.exe"
         before = cli.stat().st_mtime_ns
-        if "Installing RelayCheck offline" in launch() or cli.stat().st_mtime_ns != before:
-            raise RuntimeError("The second run reinstalled RelayCheck")
+        if "Installing SuiteDrift offline" in launch() or cli.stat().st_mtime_ns != before:
+            raise RuntimeError("The second run reinstalled SuiteDrift")
         destination.write_bytes(b"damaged wheel")
         if "Missing or damaged" not in launch(False):
             raise RuntimeError("Cached installation hid a damaged wheel")
@@ -52,5 +52,5 @@ def main(wheel):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python tools/launcher_smoke.py path/to/relaycheck-wheel.whl")
+        raise SystemExit("Usage: python tools/launcher_smoke.py path/to/suitedrift-wheel.whl")
     main(Path(sys.argv[1]).resolve(strict=True))

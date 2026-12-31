@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 
-CLI = Path(__file__).resolve().with_name("relaycheck.py")
+CLI = Path(__file__).resolve().with_name("suitedrift.py")
 
 
 class SuggestIntegration(unittest.TestCase):
@@ -56,7 +56,7 @@ class SuggestIntegration(unittest.TestCase):
         self.write("model.py", "x = 1")
         self.write("src/price.ts", "export const x = 1")
         self.assertEqual(set(self.suggest("STALE", False)), {"test_model.py", "price.spec.ts"})
-        self.write("relaycheck.toml", 'full_suite_on = ["src/*"]')
+        self.write("suitedrift.toml", 'full_suite_on = ["src/*"]')
         self.baseline()
         self.write("src/price.ts", "export const x = 2")
         self.assertIn("price.spec.ts", self.suggest("STALE", True))

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import relaycheck
+import suitedrift
 
 
 class DashboardIntegration(unittest.TestCase):
@@ -21,7 +21,7 @@ class DashboardIntegration(unittest.TestCase):
 
     def cli(self, *args, expected=0):
         result = subprocess.run(
-            [sys.executable, relaycheck.__file__, *args],
+            [sys.executable, suitedrift.__file__, *args],
             cwd=self.root, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, expected, result)
@@ -46,8 +46,8 @@ class DashboardIntegration(unittest.TestCase):
 
         output = StringIO()
         with chdir(self.root), redirect_stdout(output):
-            with patch.object(relaycheck, "snapshot", wraps=relaycheck.snapshot) as scan:
-                self.assertEqual(relaycheck.main(["dashboard", "--json"]), 0)
+            with patch.object(suitedrift, "snapshot", wraps=suitedrift.snapshot) as scan:
+                self.assertEqual(suitedrift.main(["dashboard", "--json"]), 0)
                 scan.assert_called_once()
         rows = json.loads(output.getvalue())["suites"]
         self.assertEqual(

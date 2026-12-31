@@ -15,7 +15,7 @@ class Handoff(unittest.TestCase):
         subprocess.run(["git", "add", "example.txt"], cwd=self.root, check=True)
 
     def cli(self, *args, expected=0):
-        result = subprocess.run([sys.executable, str(Path(__file__).with_name("relaycheck.py").resolve()), *args],
+        result = subprocess.run([sys.executable, str(Path(__file__).with_name("suitedrift.py").resolve()), *args],
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, expected, result)
         return result.stdout

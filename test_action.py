@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 
-ACTION = Path(__file__).resolve().with_name("relaycheck_action.py")
+ACTION = Path(__file__).resolve().with_name("suitedrift_action.py")
 
 
 class ActionIntegration(unittest.TestCase):
@@ -36,7 +36,7 @@ class ActionIntegration(unittest.TestCase):
     def action(self, *, full, changed=None, tests=None):
         summary = self.root / "summary.md"
         output = self.root / "output"
-        env = dict(os.environ, RELAYCHECK_BASE=self.base,
+        env = dict(os.environ, SUITEDRIFT_BASE=self.base,
                    GITHUB_STEP_SUMMARY=str(summary), GITHUB_OUTPUT=str(output))
         result = subprocess.run(
             [sys.executable, "-I", "-S", str(ACTION)], cwd=self.repo, env=env,

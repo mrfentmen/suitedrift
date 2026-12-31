@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem with RelayCheck.
+description: Report a reproducible problem with SuiteDrift.
 title: "[Bug] "
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: RelayCheck version or commit
+      label: SuiteDrift version or commit
       description: Use the installed version, wheel filename or short commit ID.
     validations:
       required: true
@@ -31,14 +31,14 @@ body:
       placeholder: |
         1. Record a passing run in a temporary Git repository.
         2. Edit example.py.
-        3. Run relaycheck check.
+        3. Run suitedrift check.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: Expected result
-      description: What should RelayCheck have reported or done?
+      description: What should SuiteDrift have reported or done?
     validations:
       required: true
   - type: textarea

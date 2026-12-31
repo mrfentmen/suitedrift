@@ -1,4 +1,4 @@
-"""Private, offline RelayCheck handoff exercise with disposable synthetic data."""
+"""Private, offline SuiteDrift handoff exercise with disposable synthetic data."""
 import json
 import os
 from pathlib import Path
@@ -12,7 +12,7 @@ import time
 
 def exercise(root, git, relay):
     env = {key: value for key, value in os.environ.items()
-           if not key.upper().startswith(("GIT_", "RELAYCHECK_"))}
+           if not key.upper().startswith(("GIT_", "SUITEDRIFT_"))}
     env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                PYTHONDONTWRITEBYTECODE="1")
 
@@ -63,7 +63,7 @@ def exercise(root, git, relay):
     ))
     seconds = int(time.monotonic() - start)
     while True:
-        reuse = input("Would you use RelayCheck again? (yes/no) ").strip().lower()
+        reuse = input("Would you use SuiteDrift again? (yes/no) ").strip().lower()
         if reuse in ("yes", "no", "y", "n"):
             break
     rerun = run(*tests, expected=(1,))
@@ -76,18 +76,18 @@ def exercise(root, git, relay):
 
 def main():
     git = shutil.which("git")
-    relay = shutil.which("relaycheck", path=sysconfig.get_path("scripts"))
+    relay = shutil.which("suitedrift", path=sysconfig.get_path("scripts"))
     if not git or not relay:
-        print("Install Git and use the Python environment containing RelayCheck.", file=sys.stderr)
+        print("Install Git and use the Python environment containing SuiteDrift.", file=sys.stderr)
         return 1
     try:
-        with tempfile.TemporaryDirectory(prefix="relaycheck-pilot-") as directory:
+        with tempfile.TemporaryDirectory(prefix="suitedrift-pilot-") as directory:
             result = exercise(Path(directory), git, relay)
     except (EOFError, KeyboardInterrupt):
         print("\nPilot cancelled. No result collected.", file=sys.stderr)
         return 1
     except (OSError, RuntimeError, subprocess.SubprocessError):
-        print("Pilot could not finish. Check Git and the RelayCheck installation.", file=sys.stderr)
+        print("Pilot could not finish. Check Git and the SuiteDrift installation.", file=sys.stderr)
         return 1
     print("RESULT", json.dumps(result))
     return 0

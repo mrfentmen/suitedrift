@@ -1,4 +1,4 @@
-name: RelayCheck
+name: SuiteDrift
 description: Prioritize tests for a Git diff and explain the recommendations in the job summary
 branding:
   icon: check-circle
@@ -24,5 +24,5 @@ runs:
     - id: report
       shell: bash
       env:
-        RELAYCHECK_BASE: ${{ inputs.base-sha }}
-      run: python -I -S "$GITHUB_ACTION_PATH/relaycheck_action.py"
+        SUITEDRIFT_BASE: ${{ inputs.base-sha }}
+      run: python -I -S "$GITHUB_ACTION_PATH/suitedrift_action.py"

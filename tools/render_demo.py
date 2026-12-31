@@ -25,16 +25,16 @@ def font(size, typ):
 
 scenes = [
     ("A passing test.", "A teammate hands you the code.", "TEST RUN",
-     [("$ relaycheck run --suite unit python -B -m unittest", ink), ("Ran 1 test", muted), ("OK",cyan)]),
+     [("$ suitedrift run --suite unit python -B -m unittest", ink), ("Ran 1 test", muted), ("OK",cyan)]),
     ("One more edit.", "The old result is still in the terminal.", "score.py",
      [("  # Update the score", muted), ("- points = 2", "#ff9fbd"), ("+ points = 3", cyan)]),
-    ("Does it still pass?", "RelayCheck compares the files with the last successful run.", "CHECK",
-     [("$ relaycheck check --suite unit", ink), ('STALE  ["score.py"]',amber), ("The result predates this edit.",muted)]),
+    ("Does it still pass?", "SuiteDrift compares the files with the last successful run.", "CHECK",
+     [("$ suitedrift check --suite unit", ink), ('STALE  ["score.py"]',amber), ("The result predates this edit.",muted)]),
     ("Where do you start?", "Follow the import from the test to the changed file.", "SUGGEST",
-     [("$ relaycheck suggest --suite unit",ink), ("Suggested tests to run first",muted), ("test_score.py  ->  score.py",cyan)]),
+     [("$ suitedrift suggest --suite unit",ink), ("Suggested tests to run first",muted), ("test_score.py  ->  score.py",cyan)]),
     ("The rerun caught it.", "The test still expects 2. The code now returns 3.", "RERUN",
-     [("$ relaycheck run --suite unit python -B -m unittest",ink), ("AssertionError: 3 != 2",amber), ("FAILED (failures=1)", "#ff9fbd")]),
-    ("RelayCheck", "Know when a passing result goes stale.", "PRIVATE BETA",
+     [("$ suitedrift run --suite unit python -B -m unittest",ink), ("AssertionError: 3 != 2",amber), ("FAILED (failures=1)", "#ff9fbd")]),
+    ("SuiteDrift", "Know when a passing result goes stale.", "PRIVATE BETA",
      [("Python   /   JavaScript   /   TypeScript",cyan), ("CLI      /   MCP          /   GitHub Actions",muted), ("Try the offline handoff exercise.",ink)])
 ]
 
@@ -48,8 +48,12 @@ def frame(n):
         f=font(size,typ)
         assert x+d.textlength(s,font=f)<1275,s
         d.text((x,y),s,font=f,fill=color,anchor="lt")
-    d.line([(84,49),(98,63),(122,35)],cyan,6)
-    text(141,40,"RelayCheck",26)
+    d.line([(86,62),(116,62)],violet,4)
+    d.line([(86,62),(92,62),(96,60),(104,44),(108,41),(116,41)],cyan,4)
+    for x,y,color in ((86,62,ink),(116,62,violet),(116,41,cyan)):
+        d.ellipse((x-5,y-5,x+5,y+5),color)
+    text(137,40,"Suite",26)
+    text(137+d.textlength("Suite",font=font(26,0)),40,"Drift",26,cyan)
     text(1018,44,"HANDOFF   /   0"+str(i+1),18,violet,1)
     title,sub,label,lines=scenes[i]
     off=int(28*(1-min(1,u/.48))**3)

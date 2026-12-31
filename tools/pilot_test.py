@@ -16,7 +16,7 @@ def exercise(answers, correct, reuse):
            if not k.upper().startswith(("GIT_", "PYTHONPATH", "PYTHONHOME"))}
     env["PILOT_PRIVATE_VALUE"] = CANARY
     env["PYTHONIOENCODING"] = "utf-8"
-    with tempfile.TemporaryDirectory(prefix="relaycheck-pilot-test-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="suitedrift-pilot-test-") as tmp:
         proc = subprocess.run(
             [sys.executable, "-I", str(PILOT)], cwd=tmp, env=env,
             input="check\nsuggest\ndone\n" + answers, capture_output=True,

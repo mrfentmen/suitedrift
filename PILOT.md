@@ -1,4 +1,4 @@
-# RelayCheck pilot
+# SuiteDrift pilot
 
 You need Git and Python 3.11 or newer. Extract the ZIP, then open a terminal
 in the folder containing this guide, `pilot.py` and the wheel. The commands
@@ -7,13 +7,13 @@ is needed. Setup and installation time do not count toward the pilot.
 
 ## Windows quick start
 
-Extract the entire ZIP into a new writable folder. Double-click `Start-RelayCheck.bat`. It sets up a local environment and launches the exercise offline. If you prefer manual setup, use the commands below.
+Extract the entire ZIP into a new writable folder. Double-click `Start-SuiteDrift.bat`. It sets up a local environment and launches the exercise offline. If you prefer manual setup, use the commands below.
 
 ## Windows PowerShell
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\relaycheck_cli-0.9.0b2-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\suitedrift-0.9.0b3-py3-none-any.whl
 .\.venv\Scripts\python.exe .\pilot.py
 ```
 
@@ -21,7 +21,7 @@ py -3 -m venv .venv
 
 ```sh
 python3 -m venv .venv
-./.venv/bin/python -m pip install --no-index --no-deps ./relaycheck_cli-0.9.0b2-py3-none-any.whl
+./.venv/bin/python -m pip install --no-index --no-deps ./suitedrift-0.9.0b3-py3-none-any.whl
 ./.venv/bin/python ./pilot.py
 ```
 

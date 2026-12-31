@@ -10,13 +10,13 @@ import tempfile
 
 def main():
     scripts = Path(sysconfig.get_path("scripts"))
-    cli = scripts / ("relaycheck.exe" if os.name == "nt" else "relaycheck")
+    cli = scripts / ("suitedrift.exe" if os.name == "nt" else "suitedrift")
     if not cli.is_file():
         raise RuntimeError(f"Install the wheel into this environment first: {cli}")
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith(("GIT_", "PYTHONPATH", "PYTHONHOME"))}
     env["PYTHONNOUSERSITE"] = "1"
-    with tempfile.TemporaryDirectory(prefix="relaycheck-beta-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="suitedrift-beta-") as tmp:
         root = Path(tmp)
 
         def run(*args, expected=0):

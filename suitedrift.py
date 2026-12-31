@@ -95,9 +95,9 @@ def acquire_lock(stream):
 
 
 def parse_args(args):
-    parser = argparse.ArgumentParser(prog="relaycheck", allow_abbrev=False,
+    parser = argparse.ArgumentParser(prog="suitedrift", allow_abbrev=False,
         description="Check which test results still match your Git worktree.")
-    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b2")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b3")
     actions = parser.add_subparsers(dest="action", required=True)
     dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")
@@ -157,16 +157,28 @@ def show_history(path, options):
     return 0
 
 
+def suite_record(directory, suite):
+    suffix = "" if suite == "default" else "-" + suite.encode("ascii").hex()
+    legacy = directory / f"relaycheck{suffix}.json"
+    # A failed run removes the baseline but leaves its history and scope binding.
+    if any(legacy.with_suffix(ext).exists() for ext in (".json", ".history.json", ".scope.json")):
+        return legacy
+    return directory / f"suitedrift{suffix}.json"
+
+
 def suite_records(directory):
-    records = {"default": directory / "relaycheck.json"}
+    names = {"default"}
     for path in directory.iterdir():
-        match = re.fullmatch(r"relaycheck-((?:[0-9a-f]{2}){1,48})(?:\.history)?\.json", path.name)
+        match = re.fullmatch(
+            r"(?:suitedrift|relaycheck)-((?:[0-9a-f]{2}){1,48})(?:\.(?:history|scope))?\.json",
+            path.name,
+        )
         if not match:
             continue
         raw = bytes.fromhex(match[1])
         if re.fullmatch(rb"[a-zA-Z0-9_-]+", raw) and raw != b"default":
-            records[raw.decode("ascii")] = directory / f"relaycheck-{match[1]}.json"
-    return sorted(records.items())
+            names.add(raw.decode("ascii"))
+    return [(name, suite_record(directory, name)) for name in sorted(names)]
 
 
 def changed_paths(old, new):
@@ -205,7 +217,7 @@ def show_dashboard(directory, as_json):
     color = sys.stdout.isatty() and "NO_COLOR" not in os.environ and os.getenv("TERM") != "dumb"
     width = max(len(row["suite"]) for row in rows)
     summary = "  |  ".join(f"{sum(r['status'] == s for r in rows)} {s}" for s in colors)
-    print(f"RelayCheck  /  {summary}\n")
+    print(f"SuiteDrift  /  {summary}\n")
     header = f"{'SUITE':<{width}}  STATUS   LAST RUN       CHANGED  RECORDED (UTC)"
     print(header)
     print("-" * (len(header) + 2))
@@ -222,20 +234,20 @@ def show_dashboard(directory, as_json):
 
 def recommend(files, changed):
     from fnmatch import fnmatchcase
-    from relaycheck_config import read_config
-    from relaycheck_select import recommend as python_tests
-    from relaycheck_js import recommend as js_tests
+    from suitedrift_config import read_config
+    from suitedrift_select import recommend as python_tests
+    from suitedrift_js import recommend as js_tests
 
     tests, reasons = {}, set()
     try:
         patterns = read_config()
     except ValueError:
         patterns = []
-        reasons.add("Invalid relaycheck.toml. Check full_suite_on.")
+        reasons.add("Invalid suitedrift.toml. Check full_suite_on.")
     py, js = [], []
     for path in changed:
         if any(fnmatchcase(path, pattern) for pattern in patterns):
-            reasons.add(f"Full suite required by relaycheck.toml: {path}")
+            reasons.add(f"Full suite required by suitedrift.toml: {path}")
         if path.endswith(".py"):
             py.append(path)
         elif path.endswith((".js", ".jsx", ".ts", ".tsx", ".cjs", ".mjs", ".cts", ".mts")):
@@ -285,14 +297,11 @@ def main(args):
     try:
         os.chdir(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\r\n")))
         directory = os.fsdecode(git("rev-parse", "--absolute-git-dir").rstrip(b"\r\n"))
-        suffix = "" if options.suite == "default" else "-" + options.suite.encode("ascii").hex()
-        record = Path(directory) / f"relaycheck{suffix}.json"
-        history = record.with_suffix(".history.json")
         with (Path(directory) / "relaycheck.lock").open("a+b") as lock:
             try:
                 acquire_lock(lock)
             except OSError as error:
-                print(f"RelayCheck busy or lock unavailable: {error}", file=sys.stderr)
+                print(f"SuiteDrift busy or lock unavailable: {error}", file=sys.stderr)
                 if options.action == "suggest":
                     return suggest(options)
                 if checking:
@@ -300,6 +309,8 @@ def main(args):
                 return 2
             if options.action == "dashboard":
                 return show_dashboard(Path(directory), options.json)
+            record = suite_record(Path(directory), options.suite)
+            history = record.with_suffix(".history.json")
             if options.action == "history":
                 return show_history(history, options)
             if options.action == "run":

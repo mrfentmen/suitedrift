@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 
-CLI = Path(__file__).resolve().with_name("relaycheck.py")
+CLI = Path(__file__).resolve().with_name("suitedrift.py")
 
 
 class SuiteIntegration(unittest.TestCase):
@@ -75,7 +75,7 @@ class SuiteIntegration(unittest.TestCase):
 
     def test_history_retention_and_case(self):
         self.execute("unit")
-        path = next((self.root / ".git").glob("relaycheck*.history.json"))
+        path = next((self.root / ".git").glob("suitedrift*.history.json"))
         entry = json.loads(path.read_text())[0]
         previous = [dict(entry, status="FAIL", exit_code=i) for i in range(1, 21)]
         path.write_text(json.dumps(previous))

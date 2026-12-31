@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="166" viewBox="0 0 900 166" role="img" aria-label="SuiteDrift. Test results tied to your working tree.">
+  <rect width="900" height="166" rx="18" fill="#101733"/>
+  <g transform="translate(46 34) scale(2.85)"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4">
+    <path d="M5 26H30" stroke="#a99aff"/>
+    <path d="M5 26H9C17 26 16 8 25 8H30" stroke="#63ede0"/>
+    <circle cx="5" cy="26" r="4" fill="#f4f7ff"/>
+    <circle cx="30" cy="26" r="4" fill="#a99aff"/>
+    <circle cx="30" cy="8" r="4" fill="#63ede0"/>
+  </g></g>
+  <text x="177" y="84" font-family="Arial,sans-serif" font-weight="700" font-size="55" fill="white">Suite<tspan fill="#63ede0">Drift</tspan></text>
+  <text x="180" y="121" font-family="Arial,sans-serif" font-size="21" fill="#c3cef6">Test results tied to your working tree.</text>
+  <g fill="none" stroke="#5263ad" stroke-width="3">
+    <path d="M670 82h160M700 82l33-33h67M743 82l33 33h58"/>
+    <circle cx="666" cy="82" r="6" fill="#a99aff"/><circle cx="806" cy="49" r="6" fill="#63ede0"/><circle cx="834" cy="82" r="6" fill="#a99aff"/><circle cx="839" cy="115" r="6" fill="#63ede0"/>
+  </g>
+</svg>

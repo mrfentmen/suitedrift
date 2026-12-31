@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from relaycheck_select import recommend
+from suitedrift_select import recommend
 
 
 class Monorepo(unittest.TestCase):

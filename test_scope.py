@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 
-CLI = Path(__file__).resolve().with_name("relaycheck.py")
+CLI = Path(__file__).resolve().with_name("suitedrift.py")
 
 
 class SuiteScope(unittest.TestCase):

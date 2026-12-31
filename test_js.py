@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from relaycheck_js import recommend
+from suitedrift_js import recommend
 
 
 class JavaScriptSelection(unittest.TestCase):

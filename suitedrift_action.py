@@ -8,7 +8,7 @@ import sys
 
 # The action directory is trusted. The working directory contains untrusted files.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import relaycheck
+import suitedrift
 
 
 def git_paths(*args):
@@ -38,7 +38,7 @@ def inline(value):
 def summarize(changed, result):
     tests = result["tests"]
     decision = "Run the full suite" if result["full_suite"] else "Review suggested tests"
-    lines = ["## RelayCheck", "", f"**{decision}**", "",
+    lines = ["## SuiteDrift", "", f"**{decision}**", "",
              f"Changed files: {len(changed)}  |  Suggested tests: {len(tests)}"]
     for title, items in (("Reasons", result["reasons"]), ("Suggested tests", sorted(tests)),
                          ("Changed files", changed)):
@@ -51,7 +51,7 @@ def summarize(changed, result):
 
 
 def main():
-    base = os.getenv("RELAYCHECK_BASE", "")
+    base = os.getenv("SUITEDRIFT_BASE", "")
     changed = []
     result = {"full_suite": True, "tests": {}, "reasons": ["Missing or invalid base SHA."]}
     if re.fullmatch("[0-9a-fA-F]{40}", base):
@@ -59,12 +59,12 @@ def main():
             changed = git_paths("diff", "--no-renames", "--no-ext-diff", "--no-textconv",
                                 "-z", "--name-only", base, "HEAD", "--")
             files = git_paths("ls-files", "-z")
-            config = Path("relaycheck.toml")
+            configs = (Path("suitedrift.toml"), Path("relaycheck.toml"))
             if (any(not safe_file(path) for path in files)
-                    or config.is_symlink() or (config.exists() and not config.is_file())):
+                    or any(p.is_symlink() or (p.exists() and not p.is_file()) for p in configs)):
                 result["reasons"] = ["Symlink or unsupported file in checkout."]
             else:
-                result = relaycheck.recommend(files, changed)
+                result = suitedrift.recommend(files, changed)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
             result["reasons"] = ["Base unavailable or analysis incomplete."]
     output = (f"full_suite={str(result['full_suite']).lower()}\n"

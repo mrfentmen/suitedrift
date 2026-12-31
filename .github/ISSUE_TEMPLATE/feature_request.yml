@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a change that would improve a RelayCheck workflow.
+description: Suggest a change that would improve a SuiteDrift workflow.
 title: "[Feature] "
 body:
   - type: markdown

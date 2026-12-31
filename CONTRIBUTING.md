@@ -1,4 +1,4 @@
-# Contributing to RelayCheck
+# Contributing to SuiteDrift
 
 Use a branch in the private repository. Keep each change focused on one observable behavior. For security concerns, follow [SECURITY.md](SECURITY.md) before opening an issue or pull request.
 
@@ -26,9 +26,9 @@ python -m pip install -e ".[mcp]"
 Run a focused test while iterating, for example `python -m unittest -v test_select`. Before opening a pull request, run the main checks from the repository root.
 
 ```sh
-relaycheck run python -m unittest -v
-relaycheck check --json
-relaycheck dashboard --json
+suitedrift run python -m unittest -v
+suitedrift check --json
+suitedrift dashboard --json
 python demo.py
 python tools/pilot_test.py
 ```

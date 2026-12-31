@@ -2,13 +2,13 @@
 
 Recruit ten developers who already use coding assistants. Aim for five
 who switch assistants and five who primarily use one. Do not publish the
-repository or grant source access. Share only the relaycheck-pilot ZIP
+repository or grant source access. Share only the suitedrift-pilot ZIP
 with approved participants. It includes the Python package source in the wheel.
 Keep this guide and all responses private.
 
 ## Invitation draft
 
-Would you try a short offline test of RelayCheck? You will inspect a small
+Would you try a short offline test of SuiteDrift? You will inspect a small
 sample project after a teammate hands it over. Git and Python 3.11+ are
 required. No account, real code or API key is needed. Nothing is uploaded.
 You can stop at any time. If you choose, send the RESULT line and one thing

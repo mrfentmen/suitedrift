@@ -27,9 +27,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install ".[mcp]"
-      - run: relaycheck run python -m unittest -v
-      - run: relaycheck check --json
-      - run: relaycheck dashboard --json
+      - run: suitedrift run python -m unittest -v
+      - run: suitedrift check --json
+      - run: suitedrift dashboard --json
       - run: python demo.py
       - run: python tools/pilot_test.py
       - name: Verify Windows launcher
@@ -43,7 +43,7 @@ jobs:
         run: |
           import json, pathlib, subprocess
           pathlib.Path("probe.txt").write_text("changed")
-          result = subprocess.run(["relaycheck", "check", "--json"], capture_output=True)
+          result = subprocess.run(["suitedrift", "check", "--json"], capture_output=True)
           assert result.returncode == 1, result
           report = json.loads(result.stdout)
           assert report["status"] == "STALE" and report["changed"] == ["probe.txt"], report
@@ -92,18 +92,18 @@ jobs:
           python tools/beta_smoke.py
       - uses: actions/upload-artifact@v4
         with:
-          name: relaycheck-private-beta
+          name: suitedrift-private-beta
           path: dist/*
           retention-days: 30
           if-no-files-found: error
       - name: Assemble offline participant kit
         run: |
           mkdir participant
-          cp PILOT.md tools/pilot.py tools/Start-RelayCheck.bat dist/*.whl participant/
+          cp PILOT.md tools/pilot.py tools/Start-SuiteDrift.bat dist/*.whl participant/
           "$RUNNER_TEMP/beta/bin/python" tools/pilot_test.py
       - uses: actions/upload-artifact@v4
         with:
-          name: relaycheck-pilot
+          name: suitedrift-pilot
           path: participant/
           retention-days: 30
           if-no-files-found: error
@@ -135,7 +135,7 @@ jobs:
         run: python tools/site_smoke.py
       - uses: actions/upload-artifact@v4
         with:
-          name: relaycheck-launch-preview
+          name: suitedrift-launch-preview
           path: site/
           retention-days: 30
           if-no-files-found: error
@@ -160,7 +160,7 @@ jobs:
         shell: python
         run: |
           import json, urllib.request, urllib.error
-          for name in ("relaycheck", "relaycheck-cli"):
+          for name in ("suitedrift",):
               try:
                   with urllib.request.urlopen("https://pypi.org/pypi/" + name + "/json", timeout=15) as r:
                       data = json.load(r)

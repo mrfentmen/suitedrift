@@ -8,7 +8,7 @@ import time
 import unittest
 
 
-CLI = Path(__file__).resolve().with_name("relaycheck.py")
+CLI = Path(__file__).resolve().with_name("suitedrift.py")
 
 
 class JsonHandoff(unittest.TestCase):
@@ -16,7 +16,7 @@ class JsonHandoff(unittest.TestCase):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
         self.root = Path(workspace.name)
-        self.record = self.root / ".git" / "relaycheck.json"
+        self.record = self.root / ".git" / "suitedrift.json"
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
 
     def invoke(self, *args, cwd=None, expected=0):

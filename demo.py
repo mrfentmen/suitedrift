@@ -1,4 +1,4 @@
-"""Run a real RelayCheck handoff in a disposable Git repository."""
+"""Run a real SuiteDrift handoff in a disposable Git repository."""
 import json
 import os
 from pathlib import Path
@@ -8,10 +8,10 @@ import tempfile
 
 
 def main():
-    cli = Path(__file__).resolve().with_name("relaycheck.py")
+    cli = Path(__file__).resolve().with_name("suitedrift.py")
     # Avoid inheriting a caller's repository or index from a Git hook.
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
-    with tempfile.TemporaryDirectory(prefix="relaycheck-demo-") as temp:
+    with tempfile.TemporaryDirectory(prefix="suitedrift-demo-") as temp:
         root = Path(temp)
 
         def run(*args, expected=0):

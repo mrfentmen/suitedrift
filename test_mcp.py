@@ -16,8 +16,8 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
 
-        executable = shutil.which("relaycheck-mcp")
-        self.assertIsNotNone(executable, "Install RelayCheck with the MCP extra")
+        executable = shutil.which("suitedrift-mcp")
+        self.assertIsNotNone(executable, "Install SuiteDrift with the MCP extra")
         with tempfile.TemporaryDirectory() as directory:
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
             source = Path(directory) / "example.txt"
@@ -28,8 +28,8 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     await session.initialize()
                     tools = await session.list_tools()
                     self.assertCountEqual([t.name for t in tools.tools],
-                                          ["relaycheck_status", "relaycheck_history", "relaycheck_dashboard",
-                                           "relaycheck_suggest"])
+                                          ["suitedrift_status", "suitedrift_history", "suitedrift_dashboard",
+                                           "suitedrift_suggest"])
 
                     async def call(name, **params):
                         response = await session.call_tool(name, params)
@@ -40,13 +40,13 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                         return data
 
                     async def check(status, changed, **params):
-                        data = await call("relaycheck_status", **params)
+                        data = await call("suitedrift_status", **params)
                         self.assertEqual(data["status"], status)
                         self.assertEqual(data["changed"], changed)
 
                     await check("UNKNOWN", [])
-                    self.assertTrue((await call("relaycheck_suggest"))["full_suite"])
-                    cli = Path(__file__).resolve().with_name("relaycheck.py")
+                    self.assertTrue((await call("suitedrift_suggest"))["full_suite"])
+                    cli = Path(__file__).resolve().with_name("suitedrift.py")
                     await asyncio.to_thread(
                         subprocess.run,
                         [sys.executable, str(cli), "run", sys.executable, "-c", "pass"],
@@ -55,7 +55,7 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     await check("MATCH", [])
                     source.write_text("two")
                     await check("STALE", ["example.txt"])
-                    self.assertTrue((await call("relaycheck_suggest"))["full_suite"])
+                    self.assertTrue((await call("suitedrift_suggest"))["full_suite"])
                     await check("UNKNOWN", [], suite="lint")
                     await asyncio.to_thread(
                         subprocess.run,
@@ -64,17 +64,17 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                         cwd=directory, check=True, timeout=20,
                     )
                     await check("MATCH", [], suite="lint")
-                    overview = await call("relaycheck_dashboard")
+                    overview = await call("suitedrift_dashboard")
                     self.assertEqual({r["suite"]: r["status"] for r in overview["suites"]},
                                      {"default": "STALE", "lint": "MATCH"})
                     await check("STALE", ["example.txt"])
-                    result = await call("relaycheck_history", suite="lint")
+                    result = await call("suitedrift_history", suite="lint")
                     self.assertEqual(result["suite"], "lint")
                     self.assertEqual([r["status"] for r in result["history"]], ["PASS"])
-                    rejected = await session.call_tool("relaycheck_history", {"suite": "../bad"})
+                    rejected = await session.call_tool("suitedrift_history", {"suite": "../bad"})
                     self.assertTrue(rejected.isError)
                     (Path(directory) / "new.test.ts").write_text("import './new'")
                     (Path(directory) / "new.ts").write_text("export const value = 1")
-                    advice = await call("relaycheck_suggest", suite="lint")
+                    advice = await call("suitedrift_suggest", suite="lint")
                     self.assertEqual(advice["tests"], {"new.test.ts": ["new.test.ts"]})
                     self.assertFalse(advice["full_suite"])
