@@ -1,8 +1,10 @@
 [build-system]
-requires = ["setuptools>=70.1"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
+license = "MIT"
+license-files = ["LICENSE"]
 name = "suitedrift"
 version = "0.9.0b3"
 description = "Detect stale test results and suggest tests to rerun in a Git worktree"
