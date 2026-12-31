@@ -64,3 +64,40 @@ jobs:
           assert os.environ["FULL"] in ("true", "false")
           assert all(os.environ[k].isdigit() for k in ("CHANGED", "TESTS"))
           print("Report verified", os.environ["CHANGED"], os.environ["TESTS"], os.environ["FULL"])
+  beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build && python -m twine check --strict dist/*
+      - name: Install wheel outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/beta"
+          source "$RUNNER_TEMP/beta/bin/activate"
+          python -m pip install --no-index --no-deps dist/*.whl
+          python -m pip check
+          python tools/beta_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relaycheck-private-beta
+          path: dist/*
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify MCP clients with synthetic files
+        run: |
+          source "$RUNNER_TEMP/beta/bin/activate"
+          python -m pip install "mcp>=1.12,<2"
+          npm install --prefix "$RUNNER_TEMP/clients" --no-audit --no-fund @openai/codex@0.180.0 @anthropic-ai/claude-code@2.1.357
+          export PATH="$RUNNER_TEMP/clients/node_modules/.bin:$PATH"
+          codex --version
+          claude --version
+          timeout 120 python tools/client_smoke.py
