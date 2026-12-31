@@ -1,18 +1,41 @@
 # RelayCheck
 
-Did the files change since the previous agent ran tests?
+**Did the code change after the last test run?** Check before handing work
+from one developer or coding agent to another in the same Git worktree.
 
-From a Git worktree with Python 3.11+ run the following commands.
-The first runs a trusted command from the repository root. The next agent runs the second.
+## Try it
 
-    python relaycheck.py run python -m unittest -v
-    python relaycheck.py check
+With Git and Python 3.11+ in a virtual environment, install from this checkout.
 
-MATCH (0) means the current file contents match the last successful command.
-STALE (1) lists changed paths. Missing evidence (2) or errors require a fresh run.
-A failed run clears previous evidence. Only paths and hashes live in the Git directory.
+    python -m pip install .
+    relaycheck run python -m unittest -v
+    relaycheck check --json
 
-Prototype limits: one runner per worktree. Reads tracked and nonignored untracked
-files twice. Excludes ignored outputs, permissions, environment and staged-only
-differences. No submodules or symlinks. A match cannot establish coverage or
-authenticate a result. Use CI for independent validation.
+In your own project, replace the unittest command with your actual test suite.
+Commands run from the Git root, even when called in a subdirectory. Only run
+trusted commands. Edit a source file, then check again. Example output follows.
+
+    {"status":"STALE","changed":["src/api.py"],"recorded_at":"2026-12-31T09:00:00Z","command":"python"}
+
+| Exit | Result | Next step |
+| --- | --- | --- |
+| 0 | MATCH | The file contents still match the most recent successful run. |
+| 1 | STALE | Review the changed paths and rerun the suite. |
+| 2 | UNKNOWN | Check stderr and run the suite to establish a new baseline. |
+
+Use plain relaycheck check for human-readable output. A failed command clears
+the old result. A run that leaves files changed cannot produce a fresh result.
+Older prototype records require one new run after upgrade.
+
+## What a match covers
+
+RelayCheck reads tracked and nonignored untracked files before and after a run.
+It stores paths, SHA-256 hashes, a UTC timestamp and the executable name in the
+worktree Git directory. Arguments and command output stay out of the record.
+Paths can be sensitive. Review them before sharing reports.
+
+Use one runner per worktree. Each run replaces the previous result, even for
+different commands. A match alone cannot identify the suite, prove coverage or
+authenticate a local record. Ignored files, external dependencies, environment,
+permissions, index-only changes and transient edits are outside this check.
+Symlinks and submodules are unsupported. Keep independent CI checks enabled.
