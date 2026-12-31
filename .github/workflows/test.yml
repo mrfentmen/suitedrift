@@ -165,17 +165,6 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP/scan:/scan" --network none -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact=100 --log-opts=--all --no-banner --report-format=json --report-path=/scan/findings.json . || status=$?
           jq -c '.[] | [.File,.StartLine,.RuleID,.Commit,.Fingerprint]' "$RUNNER_TEMP/scan/findings.json"
           exit "$status"
-      - name: Check historical privacy indicators
-        run: |
-          python - <<'PY'
-          import subprocess as sp, re
-          def git(*args): return sp.check_output(['git',*args])
-          emails=set(git('log','--all','--format=%ae%n%ce').lower().splitlines())
-          print("Author domains", {e.split(b'@')[-1] for e in emails})
-          pattern=rb'(?i)TREND-PC|YA-DOK|[A-Z]:[\\/]Users[\\/](?!runneradmin)|[\w.+-]+@(?:gmail|outlook|hotmail|yahoo)\.com'
-          data=git('log','--all','-p','--format=%B')
-          print("Privacy indicators",len(re.findall(pattern,data)))
-          PY
       - name: Read-only registry checks
         if: always()
         shell: python

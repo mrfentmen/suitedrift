@@ -270,3 +270,10 @@ Symlinks and submodules are unsupported. Keep independent CI checks enabled.
 
 See [Contributing](CONTRIBUTING.md) for bug reports and proposed changes.
 Use the [security policy](SECURITY.md) to report a vulnerability privately.
+
+## Contact
+
+**Youssef Elfar** - Creator of SuiteDrift
+
+- GitHub [@youssef-ali-elfar](https://github.com/youssef-ali-elfar)
+- Email [elfaryoussef915@gmail.com](mailto:elfaryoussef915@gmail.com)
