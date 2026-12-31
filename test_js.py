@@ -81,3 +81,11 @@ class JavaScriptSelection(unittest.TestCase):
             """,
             "api.js": "export const n = 1;",
         }, "real.test.js", "api.js")
+
+    def test_explicit_node_module_extensions(self):
+        for output, source in [("mjs", "mts"), ("cjs", "cts"), ("jsx", "tsx")]:
+            with self.subTest(source=source):
+                self.assert_chain({
+                    f"api.test.{source}": f"import './item.{output}';",
+                    f"item.{source}": "export const n = 1;",
+                }, f"api.test.{source}", f"item.{source}")

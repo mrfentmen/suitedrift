@@ -40,3 +40,27 @@ jobs:
           assert result.returncode == 1, result
           report = json.loads(result.stdout)
           assert report["status"] == "STALE" and report["changed"] == ["probe.txt"], report
+  recommendations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: relay
+        uses: ./
+      - name: Verify report outputs
+        env:
+          FULL: ${{ steps.relay.outputs.full_suite }}
+          CHANGED: ${{ steps.relay.outputs.changed_count }}
+          TESTS: ${{ steps.relay.outputs.test_count }}
+        shell: python
+        run: |
+          import os
+          assert os.environ["FULL"] in ("true", "false")
+          assert all(os.environ[k].isdigit() for k in ("CHANGED", "TESTS"))
+          print("Report verified", os.environ["CHANGED"], os.environ["TESTS"], os.environ["FULL"])

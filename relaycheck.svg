@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="166" viewBox="0 0 900 166" role="img" aria-label="RelayCheck. Test results tied to your working tree.">
+  <rect width="900" height="166" rx="18" fill="#101733"/>
+  <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 48v66h44" stroke="#8b9cff"/>
+    <path d="M58 86h24l15 15 40-49" stroke="#60e0ea"/>
+    <circle cx="58" cy="48" r="9" stroke="#8b9cff" fill="#101733"/>
+    <circle cx="109" cy="114" r="8" stroke="#8b9cff" fill="#101733"/>
+  </g>
+  <text x="177" y="84" font-family="Arial,sans-serif" font-weight="700" font-size="55" fill="white">Relay<tspan fill="#60e0ea">Check</tspan></text>
+  <text x="180" y="121" font-family="Arial,sans-serif" font-size="21" fill="#c3cef6">Test results tied to your working tree.</text>
+  <g fill="none" stroke="#5263ad" stroke-width="3">
+    <path d="M670 82h160M700 82l33-33h67M743 82l33 33h58"/>
+    <circle cx="666" cy="82" r="6" fill="#8b9cff"/><circle cx="806" cy="49" r="6" fill="#60e0ea"/><circle cx="834" cy="82" r="6" fill="#8b9cff"/><circle cx="839" cy="115" r="6" fill="#60e0ea"/>
+  </g>
+</svg>

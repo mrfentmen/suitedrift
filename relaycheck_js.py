@@ -5,7 +5,7 @@ import posixpath
 import re
 
 
-EXTENSIONS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+EXTENSIONS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts")
 TOKEN = re.compile(
     r"""(?P<space>\s+|//[^\n]*|/\*[\s\S]*?\*/)"""
     r"""|(?P<string>"(?:\\[\s\S]|[^"\\\r\n])*"|'(?:\\[\s\S]|[^'\\\r\n])*')"""
@@ -63,6 +63,9 @@ def _resolve(path, spec, current):
     candidates = {base}
     if base.endswith(".js"):
         candidates.update(base[:-3] + ext for ext in (".ts", ".tsx", ".jsx"))
+    for emitted, original in ((".mjs", ".mts"), (".cjs", ".cts"), (".jsx", ".tsx")):
+        if base.endswith(emitted):
+            candidates.add(base[:-len(emitted)] + original)
     for ext in EXTENSIONS:
         candidates.update((base + ext, base + "/index" + ext))
     found = {p for p in candidates if p in current and p.endswith(EXTENSIONS)}

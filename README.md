@@ -1,7 +1,18 @@
-# RelayCheck
+![RelayCheck](relaycheck.svg)
 
-**Did the code change after the last test run?** Check before handing work
-from one developer or coding agent to another in the same Git worktree.
+**Your tests passed. Has the code changed since?**
+
+RelayCheck compares the files in your Git worktree with the ones present
+when your tests passed. Hand work to another developer or coding agent with
+a list of changed paths and a suggestion for which tests to rerun first.
+
+[Quick start](#try-it) · [Dashboard](#see-every-suite-at-once) · [Test suggestions](#which-tests-should-i-run-first) · [GitHub Actions](#github-actions) · [MCP](#optional-mcp-integration)
+
+| Last run | Current files | What to do |
+| --- | --- | --- |
+| Passed | `MATCH` | Continue with the recorded result. |
+| Passed | `STALE` | Inspect the edits and rerun tests. |
+| Failed or missing | `UNKNOWN` | Get a fresh passing run. |
 
 ## Try it
 
@@ -104,7 +115,7 @@ report exits 0 regardless of `status`. The command does not run tests.
 ### JavaScript and TypeScript
 
 RelayCheck follows relative imports, re-exports and literal require calls in
-.js, .jsx, .ts, .tsx, .mjs and .cjs files. It recognizes .test and .spec files
+.js, .jsx, .ts, .tsx, .mjs, .cjs, .mts and .cts files. It recognizes .test and .spec files
 and files under __tests__. A .js import can lead to a TypeScript source.
 No Node installation is needed. The scanner uses tokens and can miss runtime
 dependencies. Package imports, aliases and dynamic loading can trigger a
@@ -121,6 +132,46 @@ paths with forward slashes. A star also matches across directories. These
 rules can require more testing, never suppress it. Only full_suite_on is
 accepted. A malformed file triggers a full-suite recommendation on changes.
 Record a new baseline after adding the configuration.
+
+## GitHub Actions
+
+The composite action compares a base commit with the checked-out `HEAD`.
+It writes test suggestions to the GitHub Actions job summary only. It does
+not post a PR comment or run your tests. Keep your regular test job enabled.
+
+Replace `<reviewed SHA>` with the full commit SHA of the RelayCheck revision
+you reviewed. While RelayCheck is private, the calling repository must have
+access to use its actions.
+
+```yaml
+name: Test suggestions
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  suggest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: relay
+        uses: youssef-ali-elfar/relaycheck@<reviewed SHA>
+```
+
+Use Python 3.11 or later. The optional `base-sha` input defaults to
+`github.event.pull_request.base.sha` on pull requests and
+`github.event.before` on pushes. To compare against a different commit,
+set `base-sha` under `with` on the RelayCheck step. Fetching full history
+keeps the base available when it belongs to the checked-out history.
+
+Later steps can read `steps.relay.outputs.full_suite` for the full-suite
+recommendation, `steps.relay.outputs.changed_count` for the changed file
+count and `steps.relay.outputs.test_count` for the suggested test file count.
 
 ## Optional MCP integration
 

@@ -1,0 +1,28 @@
+name: RelayCheck
+description: Prioritize tests for a Git diff and explain the recommendations in the job summary
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  base-sha:
+    description: Full SHA of the comparison commit available in the local checkout
+    required: false
+    default: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+outputs:
+  full_suite:
+    description: Whether uncertainty calls for the full suite
+    value: ${{ steps.report.outputs.full_suite }}
+  changed_count:
+    description: Number of changed paths identified
+    value: ${{ steps.report.outputs.changed_count }}
+  test_count:
+    description: Number of suggested test files
+    value: ${{ steps.report.outputs.test_count }}
+runs:
+  using: composite
+  steps:
+    - id: report
+      shell: bash
+      env:
+        RELAYCHECK_BASE: ${{ inputs.base-sha }}
+      run: python -I -S "$GITHUB_ACTION_PATH/relaycheck_action.py"

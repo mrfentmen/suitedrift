@@ -97,7 +97,7 @@ def acquire_lock(stream):
 def parse_args(args):
     parser = argparse.ArgumentParser(prog="relaycheck", allow_abbrev=False,
         description="Check which test results still match your Git worktree.")
-    parser.add_argument("--version", action="version", version="%(prog)s 0.7.0")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.8.0")
     actions = parser.add_subparsers(dest="action", required=True)
     dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")
@@ -238,7 +238,7 @@ def recommend(files, changed):
             reasons.add(f"Full suite required by relaycheck.toml: {path}")
         if path.endswith(".py"):
             py.append(path)
-        elif path.endswith((".js", ".jsx", ".ts", ".tsx", ".cjs", ".mjs")):
+        elif path.endswith((".js", ".jsx", ".ts", ".tsx", ".cjs", ".mjs", ".cts", ".mts")):
             js.append(path)
         else:
             reasons.add(f"Unsupported change: {path}")
