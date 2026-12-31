@@ -73,6 +73,7 @@ def _resolve(path, spec, current):
 
 def recommend(files, changed):
     """Trace imports from changed files back to tests, retaining shortest paths."""
+    root = Path.cwd().resolve()
     current, targets = set(files), set(changed)
     reasons, tests = set(), set()
     reverse = defaultdict(set)
@@ -85,7 +86,7 @@ def recommend(files, changed):
         try:
             source = Path(path)
             if (source.is_absolute() or source.drive or ".." in source.parts
-                    or not source.resolve().is_relative_to(Path.cwd()) or source.is_symlink()):
+                    or not source.resolve().is_relative_to(root) or source.is_symlink()):
                 raise ValueError("Unsupported path")
             warnings = set()
             for spec in _dependencies(source.read_text(encoding="utf-8-sig"), warnings):
