@@ -2,12 +2,13 @@
   "name": "suitedrift",
   "displayName": "SuiteDrift",
   "publisher": "youssef-ali-elfar",
-  "version": "0.1.0",
-  "description": "See which local test results still match the files on disk.",
+  "version": "0.2.0",
+  "description": "Inspect stale test results, changed files and suggested tests in Explorer using the SuiteDrift CLI.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/youssef-ali-elfar/suitedrift.git"
+    "url": "https://github.com/youssef-ali-elfar/suitedrift.git",
+    "directory": "editors/vscode"
   },
   "engines": {
     "vscode": "^1.90.0"
@@ -35,7 +36,8 @@
       },
       {
         "command": "suitedrift.refresh",
-        "title": "SuiteDrift: Refresh Results"
+        "title": "SuiteDrift: Refresh Results",
+        "icon": "$(refresh)"
       }
     ],
     "configuration": {
@@ -53,6 +55,36 @@
           "description": "Refresh after saves. Disable for large repositories."
         }
       }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "suitedrift.suites",
+          "name": "SuiteDrift",
+          "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "suitedrift.refresh",
+          "when": "view == suitedrift.suites",
+          "group": "navigation"
+        }
+      ]
     }
+  },
+  "preview": true,
+  "keywords": [
+    "testing",
+    "git",
+    "test selection",
+    "python",
+    "coding agents"
+  ],
+  "homepage": "https://youssef-ali-elfar.github.io/suitedrift/",
+  "bugs": {
+    "url": "https://github.com/youssef-ali-elfar/suitedrift/issues"
   }
 }

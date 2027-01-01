@@ -69,9 +69,10 @@ Use `suitedrift check` for human-readable output.
 
 ## VS Code preview
 
-Click the SuiteDrift status bar item to inspect each suite and its changed
-paths. The extension reads the Beta 3 CLI dashboard after saves. It never
-runs tests. [Install the VSIX and configure the CLI](editors/vscode/README.md).
+In **Explorer → SuiteDrift**, expand a stale suite to see changed files
+and suggested tests. Hover over a test to see its import path. The extension
+reads the Beta 3 CLI dashboard after saves and never runs tests.
+[Install the VSIX and configure the CLI](editors/vscode/README.md).
 
 ## See every suite at once
 

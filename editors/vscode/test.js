@@ -24,6 +24,13 @@ test('real CLI in a disposable repository',async t=>{
   assert.equal((await read()).status,'UNKNOWN');
   const file=path.join(cwd,'price file.py');
   fs.writeFileSync(file,'price=10');
+  fs.writeFileSync(path.join(cwd,'score.py'),'value=10');
+  fs.writeFileSync(path.join(cwd,'test_score.py'),'import score');
+  run(cli,'run','--suite','unit',process.execPath,'-e','process.exit(0)');
+  fs.writeFileSync(path.join(cwd,'score.py'),'value=12');
+  const unit=(await dashboard(cwd,cli)).find(r=>r.suite==='unit');
+  const proposed=await require('./sidebar').suggest(cli,cwd,unit);
+  assert.ok(proposed.some(t=>t.label==='test_score.py'));
   run(cli,'run',process.execPath,'-e','process.exit(0)');
   assert.equal((await read()).status,'MATCH');
   fs.writeFileSync(file,'price=12');
@@ -32,4 +39,25 @@ test('real CLI in a disposable repository',async t=>{
   assert.deepEqual(row.changed,['price file.py']);
   assert.throws(()=>run(cli,'run',process.execPath,'-e','process.exit(1)'));
   assert.equal((await read()).status,'UNKNOWN');
+});
+const {advice,provider}=require('./sidebar');
+test('full-suite warning precedes tests and outdated advice is discarded',()=>{
+  const row={suite:'unit',status:'STALE',changed:['a.py']};
+  const data={...row,full_suite:true,reasons:['dynamic import'],tests:{'test_a.py':['test_a.py','a.py']}};
+  assert.equal(advice(data,row)[0].label,'Run the full suite');
+  assert.match(advice(data,row).at(-1).tooltip,/a.py$/);
+  for(const change of [{suite:'other'},{changed:['b.py']},{status:'MATCH'}]){
+    assert.match(advice({...data,...change},row)[0].label,/Refresh/);
+  }
+  assert.throws(()=>advice({...data,tests:{a:123}},row));
+});
+test('expanded suggestions coalesce, cancellation prevents outdated UI',async()=>{
+  const tree=provider({EventEmitter:class{}});
+  const controller=new AbortController();
+  let count=0;
+  const node={signal:controller.signal,load:async()=>{count++;return ['old'];}};
+  const calls=[tree.getChildren(node),tree.getChildren(node)];
+  controller.abort();
+  assert.deepEqual(await Promise.all(calls),[[],[]]);
+  assert.equal(count,1);
 });

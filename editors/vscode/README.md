@@ -2,6 +2,19 @@
 
 See which local test results still match your saved files. This preview uses the SuiteDrift Beta 3 CLI. It never launches tests or updates baselines.
 
+## Explore results
+
+Open **Explorer → SuiteDrift** or run **View: Open View...** and choose SuiteDrift.
+Expand a suite to inspect the last recorded run. For stale suites, expand
+**Changed files** or **Suggested tests**. Hover over a test for the import path.
+Suggestions are loaded on demand and cached until the next refresh. Use the
+refresh icon after a terminal run. If the changed paths differ between scans,
+refresh before using suggestions.
+
+Suggestions use static imports in Python, JavaScript and TypeScript. Follow
+any full-suite warning even when tests are listed. Suggestions help prioritize
+reruns and cannot establish coverage.
+
 ## Install
 
 1. Install Git and the [SuiteDrift CLI](https://github.com/youssef-ali-elfar/suitedrift#try-it) with Python 3.11+.

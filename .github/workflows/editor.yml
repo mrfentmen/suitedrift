@@ -26,7 +26,7 @@ jobs:
         run: |
           export SD_FIXTURE="$RUNNER_TEMP/fixture"
           git init -q "$SD_FIXTURE"
-          (cd "$SD_FIXTURE" && echo x=1 > a.py && suitedrift run python -c "pass")
+          (cd "$SD_FIXTURE" && echo x=1 > a.py && echo 'import a' > test_a.py && suitedrift run python -c "pass")
           npm install --prefix "$RUNNER_TEMP/editor" --ignore-scripts @vscode/test-electron@2.5.2
           export NODE_PATH="$RUNNER_TEMP/editor/node_modules"
           xvfb-run -a node editors/vscode/host.js
@@ -34,8 +34,9 @@ jobs:
         working-directory: editors/vscode
         run: |
           cp ../../LICENSE .
-          npx --yes @vscode/vsce@3.6.0 package --no-dependencies --out suitedrift.vsix
+          npx --yes @vscode/vsce@3.6.0 package --pre-release --no-dependencies --out suitedrift.vsix
           unzip -t suitedrift.vsix
+          unzip -l suitedrift.vsix | grep 'extension/sidebar.js'
       - uses: actions/upload-artifact@v4
         with:
           name: suitedrift-vsix

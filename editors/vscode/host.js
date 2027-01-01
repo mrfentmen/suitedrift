@@ -12,10 +12,17 @@ if (require.main === module) {
 exports.run = async function() {
   const v = require('vscode');
   const ext = v.extensions.getExtension('youssef-ali-elfar.suitedrift');
-  await ext.activate();
+  const {tree} = await ext.activate();
+  await v.commands.executeCommand('suitedrift.suites.focus');
   const refresh = ()=>v.commands.executeCommand('suitedrift.refresh');
   assert.equal(await refresh(),'1 MATCH');
   await v.workspace.fs.writeFile(v.Uri.file(path.join(process.env.SD_FIXTURE,'a.py')),Buffer.from('x=2'));
   assert.equal(await refresh(),'1 STALE');
+  const [suite] = await tree.getChildren();
+  assert.match(tree.getTreeItem(suite).description,/STALE/);
+  const [,files,suggestions] = await tree.getChildren(suite);
+  assert.equal((await tree.getChildren(files))[0].label,'a.py');
+  assert.ok((await tree.getChildren(suggestions)).some(t=>t.label==='test_a.py'));
+  console.log('Explorer verified changed files and suggestions');
   console.log('SuiteDrift host verified MATCH and STALE');
 };

@@ -40,6 +40,10 @@ function summary(rows) {
 function activate(context) {
   const v = require('vscode');
   const w = v.workspace;
+  const {provider,suiteNode} = require('./sidebar');
+  const tree = provider(v);
+  const notice = label => tree.replace([{label,icon:'info'}]);
+  context.subscriptions.push(tree, v.window.registerTreeDataProvider('suitedrift.suites',tree));
   const bar = v.window.createStatusBarItem('suitedrift.results', v.StatusBarAlignment.Left, 25);
   bar.name = 'SuiteDrift';
   bar.command = 'suitedrift.show';
@@ -49,6 +53,7 @@ function activate(context) {
     generation++;
     clearTimeout(timer);
     controller?.abort();
+    tree.replace([]);
   }
   function render(text, hint) {
     bar.text = '$(beaker) SuiteDrift  ' + text;
@@ -61,11 +66,13 @@ function activate(context) {
     const id = generation;
     controller = new AbortController();
     const signal = controller.signal;
+    notice('Checking saved files…');
     render('Checking…', 'Comparing saved files');
     let cli;
     try {
       cli = executable(config().get('executable'));
     } catch {
+      notice('CLI missing. Click SuiteDrift in the status bar for setup.');
       render('Setup', 'Install SuiteDrift or set suitedrift.executable');
       if (show) {
         const action = await v.window.showInformationMessage('SuiteDrift CLI not found. Install Beta 3 or set its full path.', 'Settings', 'Install guide');
@@ -74,7 +81,7 @@ function activate(context) {
       }
       return;
     }
-    const items = [], rows = [];
+    const items = [], rows = [], nodes = [];
     let failed = 0;
     for (const folder of w.workspaceFolders) {
       if (signal.aborted) return;
@@ -82,16 +89,19 @@ function activate(context) {
         const list = await dashboard(folder.uri.fsPath, cli, signal);
         for (const row of list) {
           rows.push(row);
+          nodes.push(suiteNode(row,folder,cli,signal));
           items.push({label:row.status + '   ' + row.suite, description:folder.name,
             detail:'Last run ' + (row.last_result || 'unknown') + ' · ' + row.changed.length + ' changed', row});
         }
       } catch {
         failed++;
+        nodes.push({label:folder.name,description:'Unavailable',icon:'warning',tooltip:'Check Git and the SuiteDrift executable.'});
         items.push({label:'Unavailable', description:folder.name,
           detail:'Check Git and the CLI path. Try suitedrift dashboard --json in this folder.'});
       }
     }
     if (id !== generation) return;
+    tree.replace(nodes);
     const text = [summary(rows), failed ? failed + ' unavailable' : ''].filter(Boolean).join(' · ');
     render(text, 'Saved files only. Click to refresh and inspect suites.');
     if (show) {
@@ -109,6 +119,7 @@ function activate(context) {
   function schedule() {
     cancel();
     if (!w.workspaceFolders?.length) return bar.hide();
+    notice('Waiting for saves…');
     render('Pending', 'Waiting for saves to finish');
     timer = setTimeout(()=>refresh(), 900);
   }
@@ -118,6 +129,6 @@ function activate(context) {
     w.onDidSaveTextDocument(doc=>{if (config().get('refreshOnSave') && w.getWorkspaceFolder(doc.uri)) schedule();}),
     w.onDidChangeConfiguration(e=>{if(e.affectsConfiguration('suitedrift')) schedule();}),
     w.onDidChangeWorkspaceFolders(schedule));
-  return refresh();
+  return refresh().then(()=>({tree}));
 }
 module.exports = {activate, dashboard, summary, executable};
