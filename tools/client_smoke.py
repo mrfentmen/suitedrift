@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import signal
 import shutil
 import subprocess
 import tempfile
@@ -15,6 +16,7 @@ def codex(env, root, server):
         f'[mcp_servers.suitedrift]\ncommand = {json.dumps(server)}\ncwd = {json.dumps(str(root))}\n'
     )
     proc = subprocess.Popen(["codex", "app-server"], cwd=root, env=env, text=True,
+                            start_new_session=(os.name == "posix"),
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     def send(message):
         proc.stdin.write(json.dumps(message) + "\n")
@@ -43,7 +45,14 @@ def codex(env, root, server):
         assert "STALE" in json.dumps(result) and "score.py" in json.dumps(result), result
         print("Codex verified STALE for score.py")
     finally:
-        proc.terminate()
+        # Stop background plugin downloads before removing the disposable home.
+        if os.name == "posix":
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        else:
+            proc.terminate()
         proc.wait(timeout=10)
 
 
