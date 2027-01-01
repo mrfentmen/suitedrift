@@ -53,6 +53,19 @@ From a trusted Git project that uses Python unittest, run the following commands
     suitedrift run python -m unittest -v
     suitedrift check --json
 
+For pytest, install pytest in the active environment first. In a disposable Git
+checkout, ignore `__pycache__/` and `.pytest_cache/` in `.gitignore` so generated
+files don't interfere with the run. For example, if `test_calc.py` imports `calc.py`:
+
+    suitedrift run --suite unit python -m pytest -q
+    suitedrift check --suite unit
+    # MATCH: last successful run
+
+Edit and save `calc.py`, then check the same suite again:
+
+    suitedrift check --suite unit
+    # STALE ["calc.py"]
+
 In your own project, replace the unittest command with your actual test suite.
 Commands run from the Git root, even when called in a subdirectory. Only run
 trusted commands. Edit a source file, then check again. Example output follows.
@@ -66,6 +79,23 @@ trusted commands. Edit a source file, then check again. Example output follows.
 | 2 | UNKNOWN | Check stderr and run the suite to establish a new baseline. |
 
 Use `suitedrift check` for human-readable output.
+
+In PowerShell, capture `$LASTEXITCODE` immediately. This example checks the
+pytest suite above. Omit `--suite unit` to check the default suite.
+
+```powershell
+suitedrift check --suite unit
+$code = $LASTEXITCODE
+switch ($code) {
+    0 { 'MATCH' }
+    1 { 'STALE' }
+    2 { 'UNKNOWN' }
+    default { throw "Unexpected exit code $code" }
+}
+```
+
+Keep stderr visible. Invalid arguments can also return 2, so check the diagnostic
+before assuming the suite has no baseline.
 
 ## VS Code extension
 
@@ -288,6 +318,10 @@ Symlinks and submodules are unsupported. Keep independent CI checks enabled.
 
 See [Contributing](CONTRIBUTING.md) for bug reports and proposed changes.
 Use the [security policy](SECURITY.md) to report a vulnerability privately.
+
+## Contributors
+
+[Meet the contributors](CONTRIBUTORS.md) or [pick a first issue](https://github.com/youssef-ali-elfar/suitedrift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 ## Contact
 
