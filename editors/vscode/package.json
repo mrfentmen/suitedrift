@@ -1,0 +1,58 @@
+{
+  "name": "suitedrift",
+  "displayName": "SuiteDrift",
+  "publisher": "youssef-ali-elfar",
+  "version": "0.1.0",
+  "description": "See which local test results still match the files on disk.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/youssef-ali-elfar/suitedrift.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Testing"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "suitedrift.show",
+        "title": "SuiteDrift: Show Test Results"
+      },
+      {
+        "command": "suitedrift.refresh",
+        "title": "SuiteDrift: Refresh Results"
+      }
+    ],
+    "configuration": {
+      "title": "SuiteDrift",
+      "properties": {
+        "suitedrift.executable": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the SuiteDrift executable. Leave empty to search PATH."
+        },
+        "suitedrift.refreshOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Refresh after saves. Disable for large repositories."
+        }
+      }
+    }
+  }
+}

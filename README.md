@@ -67,6 +67,12 @@ trusted commands. Edit a source file, then check again. Example output follows.
 
 Use `suitedrift check` for human-readable output.
 
+## VS Code preview
+
+Click the SuiteDrift status bar item to inspect each suite and its changed
+paths. The extension reads the Beta 3 CLI dashboard after saves. It never
+runs tests. [Install the VSIX and configure the CLI](editors/vscode/README.md).
+
 ## See every suite at once
 
     suitedrift dashboard

@@ -1,0 +1,43 @@
+name: VS Code extension
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - run: node --test editors/vscode/test.js
+      - name: Exercise the extension inside VS Code
+        run: |
+          export SD_FIXTURE="$RUNNER_TEMP/fixture"
+          git init -q "$SD_FIXTURE"
+          (cd "$SD_FIXTURE" && echo x=1 > a.py && suitedrift run python -c "pass")
+          npm install --prefix "$RUNNER_TEMP/editor" --ignore-scripts @vscode/test-electron@2.5.2
+          export NODE_PATH="$RUNNER_TEMP/editor/node_modules"
+          xvfb-run -a node editors/vscode/host.js
+      - name: Package the VSIX
+        working-directory: editors/vscode
+        run: |
+          cp ../../LICENSE .
+          npx --yes @vscode/vsce@3.6.0 package --no-dependencies --out suitedrift.vsix
+          unzip -t suitedrift.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suitedrift-vsix
+          path: editors/vscode/suitedrift.vsix
+          if-no-files-found: error
