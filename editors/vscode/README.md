@@ -1,6 +1,6 @@
 # SuiteDrift for VS Code
 
-See which local test results still match your saved files. This preview uses the SuiteDrift Beta 3 CLI. It never launches tests or updates baselines.
+See which local test results still match your saved files. This extension uses the SuiteDrift Beta 3 CLI. It never launches tests or updates baselines.
 
 ## Explore results
 
@@ -18,7 +18,7 @@ reruns and cannot establish coverage.
 ## Install
 
 1. Install Git and the [SuiteDrift CLI](https://github.com/youssef-ali-elfar/suitedrift#try-it) with Python 3.11+.
-2. From a successful [extension build](https://github.com/youssef-ali-elfar/suitedrift/actions/workflows/editor.yml), download the suitedrift-vsix artifact while signed in to GitHub and unzip it. In VS Code run **Extensions: Install from VSIX** and select the .vsix file.
+2. In VS Code Extensions, search for `@id:youssef-ali-elfar.suitedrift` and choose **Install**, or run `code --install-extension youssef-ali-elfar.suitedrift` in a terminal. If you already use the preview, choose **Switch to Release Version**.
 3. Open a trusted local Git project. If the bar says Setup, click it and set **SuiteDrift: Executable** in user settings to the absolute path returned by `(Get-Command suitedrift).Source` in PowerShell or `command -v suitedrift` in a POSIX shell. Use a trusted installation outside the project.
 
 ## Try it

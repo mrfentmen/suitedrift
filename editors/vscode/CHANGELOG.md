@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Enable standard Marketplace installation without opting into pre-release builds.
+- Keep the same Beta 3 CLI integration as 0.2.0.
+
 ## 0.2.0
 
 - Inspect suite status, changed paths and test suggestions from Explorer.

@@ -34,8 +34,18 @@ jobs:
         working-directory: editors/vscode
         run: |
           cp ../../LICENSE .
-          npx --yes @vscode/vsce@3.6.0 package --pre-release --no-dependencies --out suitedrift.vsix
+          npx --yes @vscode/vsce@3.6.0 package --no-dependencies --out suitedrift.vsix
           unzip -t suitedrift.vsix
+          python - <<'PY'
+          import json, zipfile, xml.etree.ElementTree as ET
+          with zipfile.ZipFile('suitedrift.vsix') as z:
+              pkg = json.loads(z.read('extension/package.json'))
+              xml = ET.fromstring(z.read('extension.vsixmanifest'))
+              assert xml.find('.//{*}Identity').get('Version') == pkg['version']
+              assert not pkg.get('preview')
+              assert 'Preview' not in xml.findtext('.//{*}GalleryFlags', '')
+              assert not any(p.get('Id') == 'Microsoft.VisualStudio.Code.PreRelease' for p in xml.iter())
+          PY
           unzip -l suitedrift.vsix | grep 'extension/sidebar.js'
       - uses: actions/upload-artifact@v4
         with:
