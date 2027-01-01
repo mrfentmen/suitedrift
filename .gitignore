@@ -4,6 +4,7 @@ __pycache__/
 build/
 dist/
 .venv/
+editors/vscode/suitedrift.pyz
 site/demo.mp4
 site/poster.png
 site/preview-*.png

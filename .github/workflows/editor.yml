@@ -1,8 +1,6 @@
 name: VS Code extension
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install .
+      - run: python editors/vscode/bundle.py
       - run: node --test editors/vscode/test.js
       - name: Exercise the extension inside VS Code
         run: |
@@ -29,7 +28,14 @@ jobs:
           (cd "$SD_FIXTURE" && echo x=1 > a.py && echo 'import a' > test_a.py && suitedrift run python -c "pass")
           npm install --prefix "$RUNNER_TEMP/editor" --ignore-scripts @vscode/test-electron@2.5.2
           export NODE_PATH="$RUNNER_TEMP/editor/node_modules"
-          xvfb-run -a node editors/vscode/host.js
+          export SD_SCREENSHOT="$RUNNER_TEMP/explorer.png"
+          sudo apt-get update -qq && sudo apt-get install -y imagemagick
+          xvfb-run -a -s "-screen 0 1280x800x24" node editors/vscode/host.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editor-screen
+          path: ${{ runner.temp }}/explorer.png
+          if-no-files-found: error
       - name: Package the VSIX
         working-directory: editors/vscode
         run: |
@@ -39,6 +45,8 @@ jobs:
           python - <<'PY'
           import json, zipfile, xml.etree.ElementTree as ET
           with zipfile.ZipFile('suitedrift.vsix') as z:
+              for name in ('icon.png','suitedrift.pyz','run.js'):
+                  assert 'extension/' + name in z.namelist()
               pkg = json.loads(z.read('extension/package.json'))
               xml = ET.fromstring(z.read('extension.vsixmanifest'))
               assert xml.find('.//{*}Identity').get('Version') == pkg['version']

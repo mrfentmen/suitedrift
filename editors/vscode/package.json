@@ -2,8 +2,8 @@
   "name": "suitedrift",
   "displayName": "SuiteDrift",
   "publisher": "youssef-ali-elfar",
-  "version": "0.2.1",
-  "description": "Inspect stale test results, changed files and suggested tests in Explorer using the SuiteDrift CLI.",
+  "version": "0.3.0",
+  "description": "See stale test results and run a suggested test from Explorer. Includes the SuiteDrift CLI. Requires Git and Python 3.11+.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -38,6 +38,21 @@
         "command": "suitedrift.refresh",
         "title": "SuiteDrift: Refresh Results",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "suitedrift.getStarted",
+        "title": "SuiteDrift: Get Started",
+        "icon": "$(book)"
+      },
+      {
+        "command": "suitedrift.runTest",
+        "title": "SuiteDrift: Run Suggested Test",
+        "icon": "$(play)"
+      },
+      {
+        "command": "suitedrift.record",
+        "title": "SuiteDrift: Record Test Run",
+        "icon": "$(run-all)"
       }
     ],
     "configuration": {
@@ -47,12 +62,18 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Absolute path to the SuiteDrift executable. Leave empty to search PATH."
+          "description": "Optional absolute CLI path. Defaults to the bundled CLI."
         },
         "suitedrift.refreshOnSave": {
           "type": "boolean",
           "default": true,
           "description": "Refresh after saves. Disable for large repositories."
+        },
+        "suitedrift.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to Python 3.11+ for the bundled CLI and Python tests. Defaults to PATH."
         }
       }
     },
@@ -71,9 +92,68 @@
           "command": "suitedrift.refresh",
           "when": "view == suitedrift.suites",
           "group": "navigation"
+        },
+        {
+          "command": "suitedrift.getStarted",
+          "when": "view == suitedrift.suites",
+          "group": "navigation"
+        },
+        {
+          "command": "suitedrift.record",
+          "when": "view == suitedrift.suites",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "suitedrift.runTest",
+          "when": "view == suitedrift.suites && viewItem == suggestedTest",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "suitedrift.runTest",
+          "when": "false"
         }
       ]
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "welcome",
+        "title": "Get started with SuiteDrift",
+        "description": "From a passing suite to a targeted rerun.",
+        "steps": [
+          {
+            "id": "setup",
+            "title": "1. Open a trusted Git project",
+            "description": "Install Git and Python 3.11+. The CLI is bundled. For a virtual environment select its Python executable.\\n[Choose Python in Settings](command:workbench.action.openSettings?%22suitedrift.pythonPath%22)",
+            "media": {
+              "image": "icon.png",
+              "altText": "SuiteDrift"
+            }
+          },
+          {
+            "id": "baseline",
+            "title": "2. Record a passing run",
+            "description": "Open the SuiteDrift view and use Record test run to choose a suite. Review the command before running it.\\n[Open SuiteDrift](command:suitedrift.suites.focus)",
+            "media": {
+              "image": "icon.png",
+              "altText": "SuiteDrift"
+            }
+          },
+          {
+            "id": "inspect",
+            "title": "3. Edit and save a file",
+            "description": "Expand a STALE suite, then Suggested tests. Use the play icon to review a rerun. A single test never updates the full baseline.",
+            "media": {
+              "image": "icon.png",
+              "altText": "SuiteDrift"
+            }
+          }
+        ]
+      }
+    ]
   },
   "keywords": [
     "testing",
@@ -85,5 +165,6 @@
   "homepage": "https://youssef-ali-elfar.github.io/suitedrift/",
   "bugs": {
     "url": "https://github.com/youssef-ali-elfar/suitedrift/issues"
-  }
+  },
+  "icon": "icon.png"
 }

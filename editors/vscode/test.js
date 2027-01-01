@@ -61,3 +61,42 @@ test('expanded suggestions coalesce, cancellation prevents outdated UI',async()=
   assert.deepEqual(await Promise.all(calls),[[],[]]);
   assert.equal(count,1);
 });
+
+test('bundled CLI, approval gates and test-only rerun',async t=>{
+  const {bundled,resolveTest,start,record} = require('./run');
+  const cwd=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sd editor '));
+  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+  execFileSync('git',['init','-q'],{cwd});
+  fs.writeFileSync(path.join(cwd,'score.py'),'value=10');
+  fs.writeFileSync(path.join(cwd,'test_score.py'),'import unittest, score\nclass Demo(unittest.TestCase):\n def test_value(self): self.assertTrue(score.value)\n');
+  const config={get:()=>''};
+  const folder={uri:{fsPath:cwd}};
+  const node={folder,testPath:'test_score.py',signal:new AbortController().signal};
+  const calls=[];
+  let approve=false;
+  const v={workspace:{isTrusted:true,workspaceFolders:[folder]},
+    window:{showQuickPick:()=> 'unittest',showWarningMessage:(text,options,ok)=>approve?ok:undefined,
+      showErrorMessage:msg=>assert.fail(msg)},
+    Task:class {constructor(type,scope,name,source,process){this.process=process;}},
+    ProcessExecution:class {constructor(file,args,options){Object.assign(this,{file,args,options});}},
+    tasks:{onDidEndTask:()=>({dispose(){}}),executeTask:task=>{
+      const {file,args,options}=task.process;
+      calls.push(args);
+      execFileSync(file,args,{...options,stdio:'pipe'});
+    }}};
+  await assert.rejects(resolveTest(cwd,'../test_score.py'));
+  await record(v,config,()=>{});
+  await start(v,config,node,()=>{});
+  assert.equal(calls.length,0);
+  approve=true;
+  await record(v,config,()=>{});
+  assert.equal((await dashboard(cwd,bundled(config))).find(r=>r.suite==='unittest').status,'MATCH');
+  fs.writeFileSync(path.join(cwd,'score.py'),'value=1234');
+  await start(v,config,node,()=>{});
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[1],['-B','-m','unittest','./test_score.py']);
+  assert.equal((await dashboard(cwd,bundled(config))).find(r=>r.suite==='unittest').status,'STALE');
+  v.workspace.isTrusted=false;
+  await start(v,config,node,()=>{});
+  assert.equal(calls.length,2);
+});

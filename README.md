@@ -69,9 +69,11 @@ Use `suitedrift check` for human-readable output.
 
 ## VS Code extension
 
+The extension bundles the CLI. Install Git and Python 3.11+, then use **SuiteDrift: Record Test Run** in a trusted project.
+
 In **Explorer → SuiteDrift**, expand a stale suite to see changed files
 and suggested tests. Hover over a test to see its import path. The extension
-reads the Beta 3 CLI dashboard after saves and never runs tests.
+refreshes after saves. Test commands require confirmation.
 [Install from Marketplace](https://marketplace.visualstudio.com/items?itemName=youssef-ali-elfar.suitedrift) | [Configure the CLI](editors/vscode/README.md).
 
 ## See every suite at once

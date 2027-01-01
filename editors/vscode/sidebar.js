@@ -1,6 +1,5 @@
 'use strict';
-const {promisify} = require('node:util');
-const run = promisify(require('node:child_process').execFile);
+const run = require('./run').invoke;
 const strings = arr => Array.isArray(arr) && arr.every(s => typeof s === 'string');
 const clean = value => JSON.stringify(value).slice(1,-1);
 const note = label => ({label, icon:'info'});
@@ -15,7 +14,7 @@ function advice(data, row) {
       !strings(data.reasons) || typeof data.full_suite !== 'boolean' ||
       !Object.values(data.tests).every(strings)) throw Error('Invalid suggestions');
   const tests = Object.entries(data.tests).map(([name,chain])=>({
-    label:clean(name), icon:'beaker', tooltip:chain.map(clean).join(' → ')
+    testPath:name, label:clean(name), icon:'beaker', tooltip:chain.map(clean).join(' → ')
   }));
   if (data.full_suite || !tests.length || data.reasons.length) {
     return [{label:'Run the full suite', icon:'warning'}, ...data.reasons.map(r=>note(clean(r))), ...tests];
@@ -34,7 +33,7 @@ function suiteNode(row,folder,cli,signal) {
   if (row.status === 'STALE') {
     children.push({label:'Changed files',description:String(row.changed.length),icon:'diff',
       children:row.changed.map(f=>({label:clean(f),icon:'file'}))});
-    children.push({label:'Suggested tests',icon:'beaker',load:()=>suggest(cli,folder.uri.fsPath,row,signal),signal});
+    children.push({label:'Suggested tests',icon:'beaker',load:async()=> (await suggest(cli,folder.uri.fsPath,row,signal)).map(t=>t.testPath ? {...t,folder,signal} : t),signal});
   } else {
     children.push(note(row.status === 'MATCH' ? 'Saved files match the recorded scope.' : 'Run the full suite to record a passing result.'));
   }
@@ -53,6 +52,7 @@ function provider(v) {
       const item = new v.TreeItem(node.label, node.children || node.load ?
         v.TreeItemCollapsibleState.Collapsed : v.TreeItemCollapsibleState.None);
       item.iconPath = new v.ThemeIcon(node.icon);
+      if (node.testPath) item.contextValue = 'suggestedTest';
       item.description = node.description;
       item.tooltip = node.tooltip || node.label;
       return item;

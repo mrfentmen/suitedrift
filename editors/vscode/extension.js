@@ -1,9 +1,7 @@
 'use strict';
-const {execFile} = require('node:child_process');
-const {promisify} = require('node:util');
 const path = require('node:path');
 const fs = require('node:fs');
-const run = promisify(execFile);
+const run = require('./run').invoke;
 
 function executable(config, envPath = process.env.PATH || '') {
   if (config) {
@@ -70,13 +68,13 @@ function activate(context) {
     render('Checking…', 'Comparing saved files');
     let cli;
     try {
-      cli = executable(config().get('executable'));
+      cli = config().get('executable') ? executable(config().get('executable')) : require('./run').bundled(config());
     } catch {
-      notice('CLI missing. Click SuiteDrift in the status bar for setup.');
-      render('Setup', 'Install SuiteDrift or set suitedrift.executable');
+      notice('Set the Python 3.11+ path in SuiteDrift settings.');
+      render('Setup', 'Check Python 3.11+ and Git');
       if (show) {
-        const action = await v.window.showInformationMessage('SuiteDrift CLI not found. Install Beta 3 or set its full path.', 'Settings', 'Install guide');
-        if (action === 'Settings') await v.commands.executeCommand('workbench.action.openSettings','suitedrift.executable');
+        const action = await v.window.showInformationMessage('Check your Python 3.11+ runtime or custom CLI path.', 'Settings', 'Install guide');
+        if (action === 'Settings') await v.commands.executeCommand('workbench.action.openSettings','@ext:youssef-ali-elfar.suitedrift');
         if (action === 'Install guide') await v.env.openExternal(v.Uri.parse('https://github.com/youssef-ali-elfar/suitedrift#try-it'));
       }
       return;
@@ -124,6 +122,9 @@ function activate(context) {
     timer = setTimeout(()=>refresh(), 900);
   }
   context.subscriptions.push(bar, {dispose(){ closed = true; cancel(); }},
+    v.commands.registerCommand('suitedrift.getStarted',()=>v.commands.executeCommand('workbench.action.openWalkthrough','youssef-ali-elfar.suitedrift#welcome',false)),
+    v.commands.registerCommand('suitedrift.runTest',node=>require('./run').start(v,config(),node,()=>refresh())),
+    v.commands.registerCommand('suitedrift.record',()=>require('./run').record(v,config(),()=>refresh())),
     v.commands.registerCommand('suitedrift.refresh',()=>refresh()),
     v.commands.registerCommand('suitedrift.show',()=>refresh(true)),
     w.onDidSaveTextDocument(doc=>{if (config().get('refreshOnSave') && w.getWorkspaceFolder(doc.uri)) schedule();}),

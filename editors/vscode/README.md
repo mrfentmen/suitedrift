@@ -1,33 +1,27 @@
 # SuiteDrift for VS Code
 
-See which local test results still match your saved files. This extension uses the SuiteDrift Beta 3 CLI. It never launches tests or updates baselines.
+**What changed since your tests passed?** See each suite's status in Explorer, inspect changed files and review which test to run first.
 
-## Explore results
+![SuiteDrift in a disposable VS Code project](https://youssef-ali-elfar.github.io/suitedrift/explorer.png)
 
-Open **Explorer → SuiteDrift** or run **View: Open View...** and choose SuiteDrift.
-Expand a suite to inspect the last recorded run. For stale suites, expand
-**Changed files** or **Suggested tests**. Hover over a test for the import path.
-Suggestions are loaded on demand and cached until the next refresh. Use the
-refresh icon after a terminal run. If the changed paths differ between scans,
-refresh before using suggestions.
+## First run
 
-Suggestions use static imports in Python, JavaScript and TypeScript. Follow
-any full-suite warning even when tests are listed. Suggestions help prioritize
-reruns and cannot establish coverage.
+1. Install Git and Python 3.11 or newer. SuiteDrift includes its own CLI for the editor. No separate pip install is needed.
+2. Open a trusted local Git project. Run **SuiteDrift: Get Started** from the Command Palette. For a virtual environment, set **SuiteDrift: Python Path** to the full path of its Python executable in user settings.
+3. Choose **SuiteDrift: Record Test Run**. Select unittest, pytest or Node's built-in test runner. Review the project root and command before approving. Install your project's own dependencies first.
+4. After a passing run, edit an imported source file and save. In **Explorer → SuiteDrift**, expand the stale suite and **Suggested tests**. Hover over a suggestion to see its import path. Use the play icon to review and run one file.
 
-## Install
+## Reading results
 
-1. Install Git and the [SuiteDrift CLI](https://github.com/youssef-ali-elfar/suitedrift#try-it) with Python 3.11+.
-2. In VS Code Extensions, search for `@id:youssef-ali-elfar.suitedrift` and choose **Install**, or run `code --install-extension youssef-ali-elfar.suitedrift` in a terminal. If you already use the preview, choose **Switch to Release Version**.
-3. Open a trusted local Git project. If the bar says Setup, click it and set **SuiteDrift: Executable** in user settings to the absolute path returned by `(Get-Command suitedrift).Source` in PowerShell or `command -v suitedrift` in a POSIX shell. Use a trusted installation outside the project.
+- **MATCH** means saved files in scope still match. Environment and coverage are outside this check.
+- **STALE** means the files changed. A single-file rerun does not refresh the suite baseline. Record another full run to do that.
+- **UNKNOWN** means no usable passing result. The default suite may be unused alongside the named suites.
+- **Unavailable** means the scan failed. Check Git, Python and any custom CLI path.
 
-## Try it
+Full runs use the Git root and a separate name for each runner. Failures clear that suite's passing result. Suggestions are advisory. Respect full-suite warnings. The Node runner requires Node.js and compatible tests. For custom runners or TypeScript projects needing a loader, use your normal command in the terminal.
 
-In a Python unittest project run `suitedrift run --suite unit python -m unittest` in the terminal. Run **SuiteDrift: Refresh Results**. After a passing run, edit and save a tracked source file. Click the status bar and select the STALE suite to filter changed paths.
+## Settings and privacy
 
-- MATCH means the files in scope still match. It does not verify environment or coverage.
-- STALE means at least one path changed.
-- UNKNOWN means no usable passing baseline. An unused default suite can show UNKNOWN alongside a named suite.
-- Unavailable means the CLI could not produce a dashboard. Check Git, the executable and the output of `suitedrift dashboard --json`.
+The extension scans saved files locally on startup and after saves in trusted workspaces. It never runs tests automatically. Disable `suitedrift.refreshOnSave` for large repositories. Refresh manually after terminal commands, branch switches or external edits. Each folder has a 30-second scan limit and a 4 MiB output limit.
 
-Each trusted workspace folder is scanned on startup and after saves, with a 900 ms delay. Unsaved buffers are excluded. Refresh manually after terminal runs, external edits or branch switches. Disable `suitedrift.refreshOnSave` for large repositories. Scans time out after 30 seconds per folder and allow up to 4 MiB of output. No telemetry or network access is added by the extension.
+Set `suitedrift.executable` only to override the bundled CLI with a trusted absolute path. The bundle does not add a command to your terminal. [Standalone CLI instructions](https://github.com/youssef-ali-elfar/suitedrift#try-it) · [Report a problem](https://github.com/youssef-ali-elfar/suitedrift/issues)

@@ -6,6 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
+  vscode:
+    uses: ./.github/workflows/editor.yml
   test:
     strategy:
       fail-fast: false
@@ -221,7 +223,9 @@ jobs:
           (cd participant && zip -q ../SuiteDrift-Pilot.zip ./*)
           gh release create v0.9.0b3 --target "$GITHUB_SHA" --prerelease --title 'SuiteDrift 0.9.0b3' --notes-file RELEASE_NOTES.md dist/* SuiteDrift-Pilot.zip website/demo.mp4
   pages:
-    needs: release
+    needs: [vscode, test, recommendations, beta, preview, preflight]
+    if: github.event_name == 'push' && github.repository == 'youssef-ali-elfar/suitedrift' && github.event.repository.private == false
+    concurrency: pages
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -233,6 +237,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: suitedrift-launch-preview
+          path: website
+      - uses: actions/download-artifact@v4
+        with:
+          name: editor-screen
           path: website
       - uses: actions/upload-pages-artifact@v3
         with:

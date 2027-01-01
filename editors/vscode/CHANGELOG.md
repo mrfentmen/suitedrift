@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Bundle the CLI and add a first-run walkthrough.
+- Run a named suite or a suggested file after reviewing the command.
+- Keep single-file results separate from full suite baselines.
+
 ## 0.2.1
 
 - Enable standard Marketplace installation without opting into pre-release builds.
